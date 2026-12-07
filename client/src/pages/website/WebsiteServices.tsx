@@ -1,5 +1,6 @@
 import WebsiteLayout from "@/components/WebsiteLayout";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
+import { topServices, searchLink } from "@/lib/catalog";
 import { Star, Clock, ArrowRight } from "lucide-react";
 
 const serviceCategories = [
@@ -46,18 +47,29 @@ const serviceCategories = [
 ];
 
 export default function WebsiteServices() {
+  const params = new URLSearchParams(useSearch());
+  const category = params.get("category") || "";
+  const query = (params.get("q") || "").toLowerCase().trim();
+  const selected = topServices.find(c=>c.name===category);
+  const filtered = serviceCategories.map(c=>({...c, services:c.services.filter(s=>
+    (!selected || selected.keywords.some(k=>s.name.toLowerCase().includes(k))) &&
+    (!query || (s.name+" "+c.name).toLowerCase().includes(query))
+  )})).filter(c=>c.services.length>0);
   return (
     <WebsiteLayout>
       <section className="bg-gradient-to-br from-teal-800 to-teal-600 py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl font-bold text-white mb-3">Our Services</h1>
-          <p className="text-teal-100">Explore hundreds of beauty and wellness services from top professionals</p>
+          <p className="text-teal-100">Browse the service directory preview. Sample listings are not live appointments.</p>
         </div>
       </section>
 
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {serviceCategories.map((cat) => (
+          <div className="flex flex-wrap gap-2"><Link href="/website/services" className="rounded-lg border px-3 py-2">All</Link>{topServices.map(c=><Link key={c.name} href={searchLink(c.name)} className={"rounded-lg border px-3 py-2 "+(category===c.name?"bg-teal-600 text-white":"bg-white")}>{c.name}</Link>)}</div>
+          {(category || query) && <h2 className="text-xl font-semibold">Results for {category || query}</h2>}
+          {!filtered.length && <p className="rounded-xl border p-6 bg-white">No sample services match. Verified member listings will appear when the live directory is connected.</p>}
+          {filtered.map((cat) => (
             <div key={cat.name}>
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-xl font-bold text-gray-900">{cat.name}</h2>
