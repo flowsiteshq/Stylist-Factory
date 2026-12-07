@@ -11,7 +11,10 @@ const navLinks = [
   { label: "Services", href: "/website/services" },
   { label: "Salons", href: "/website/salons" },
   { label: "Freelancers", href: "/website/freelancers" },
-  { label: "Shop", href: "/website/shop" },
+  { label: "StylCart", href: "/website/shop" },
+  { label: "Membership", href: "/website/membership" },
+  { label: "Network", href: "/website/network" },
+  { label: "Instructors", href: "/website/instructors" },
   { label: "Blog", href: "/website/blog" },
   { label: "About", href: "/website/about" },
   { label: "Contact", href: "/website/contact" },
@@ -45,7 +48,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="hidden 2xl:flex items-center gap-1">
               {navLinks.map((link) => (
                 <Link key={link.href} href={link.href}>
                   <span className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
@@ -60,7 +63,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
             </nav>
 
             {/* CTA Buttons */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-3">
               <Link href="/user/home">
                 <button className="text-sm font-medium text-gray-700 hover:text-teal-600 transition-colors">
                   Book Now
@@ -81,7 +84,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="2xl:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -90,7 +93,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-gray-100 bg-white px-4 py-3 space-y-1">
+          <div className="2xl:hidden border-t border-gray-100 bg-white px-4 py-3 space-y-1">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}>
                 <div
@@ -119,6 +122,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
         )}
       </header>
 
+      <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-center text-xs py-2 px-4">Development preview — sample data only. No live booking, payments or registration.</div>
       {/* Main Content */}
       <main className="flex-1">{children}</main>
 
@@ -152,7 +156,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
               <ul className="space-y-2">
                 {["Home", "Services", "Salons", "Freelancers", "Shop", "Blog"].map((link) => (
                   <li key={link}>
-                    <Link href={`/website/${link.toLowerCase()}`}>
+                    <Link href={link==="Home"?"/website":`/website/${link.toLowerCase()}`}>
                       <span className="text-sm hover:text-teal-400 transition-colors cursor-pointer">{link}</span>
                     </Link>
                   </li>
@@ -178,7 +182,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-sm">
                   <Mail className="w-4 h-4 text-teal-400 flex-shrink-0" />
-                  <span>hello@stylistfactory.com</span>
+                  <span>info@stylistfactory.com</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <Phone className="w-4 h-4 text-teal-400 flex-shrink-0" />
@@ -186,7 +190,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
                 </div>
                 <div className="flex items-start gap-2 text-sm">
                   <MapPin className="w-4 h-4 text-teal-400 flex-shrink-0 mt-0.5" />
-                  <span>363 N Sam Houston PKWY E, Suite 410, Houston, TX 77060</span>
+                  <span>411 N Sam Houston Pkwy, Suite 250C, Houston, TX 77060</span>
                 </div>
               </div>
             </div>

@@ -39,6 +39,7 @@ import AdminAppointments from "./pages/admin/AdminAppointments";
 import AdminGeneric from "./pages/admin/AdminGeneric";
 
 // Marketing Website
+import WebsitePrograms from "./pages/website/WebsitePrograms";
 import WebsiteHome from "./pages/website/WebsiteHome";
 import WebsiteAbout from "./pages/website/WebsiteAbout";
 import WebsiteBlog from "./pages/website/WebsiteBlog";
@@ -149,6 +150,10 @@ function Router() {
       <Route path="/website/salons" component={WebsiteSalons} />
       <Route path="/website/shop" component={WebsiteShop} />
       <Route path="/website/services" component={WebsiteServices} />
+
+      <Route path="/website/membership" component={WebsitePrograms} />
+      <Route path="/website/network" component={WebsitePrograms} />
+      <Route path="/website/instructors" component={WebsitePrograms} />
 
       {/* 404 */}
       <Route path="/404" component={NotFound} />
