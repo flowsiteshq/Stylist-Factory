@@ -8,7 +8,9 @@ export default function WebsiteContact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.info("Online message delivery is not connected yet. Please email info@stylistfactory.com.");
+    const body = [form.message, "", "From: "+form.name, "Email: "+form.email].join("\n");
+    window.location.href = "mailto:info@stylistfactory.com?subject="+encodeURIComponent(form.subject)+"&body="+encodeURIComponent(body);
+    toast.info("Your email app will open a draft. Send it there to deliver your message.");
 
   };
 
@@ -72,7 +74,7 @@ export default function WebsiteContact() {
                 </div>
                 <button type="submit" className="flex items-center gap-2 bg-teal-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-teal-700 transition-colors">
                   <Send className="w-4 h-4" />
-                  Send Message
+                  Open Email Draft
                 </button>
               </form>
             </div>

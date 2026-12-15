@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useSearch, useLocation } from "wouter";
 import { shopCategories as categories, shopCategoryMap } from "@/lib/catalog";
 import { toast } from "sonner";
+import {addProduct} from "@/lib/demo";
+import {Link} from "wouter";
 
 const products = [
   { id: 1, name: "Argan Oil Hair Serum", brand: "OGX", price: 14.99, rating: 4.7, reviews: 234, category: "Hair", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400&q=80", badge: "Bestseller" },
@@ -35,7 +37,7 @@ export default function WebsiteShop() {
       <section className="bg-gradient-to-br from-teal-800 to-teal-600 py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h1 className="text-4xl font-bold text-white mb-3">StylCart</h1>
-          <p className="text-teal-100 mb-8">Marketplace preview — sample products only; checkout is not connected.</p>
+          <p className="text-teal-100 mb-8">Sample product marketplace — add items to the demo cart and place a test order.</p>
           <div className="flex items-center gap-2 bg-white rounded-2xl px-4 py-3 shadow-lg max-w-lg mx-auto">
             <Search className="w-5 h-5 text-gray-400" />
             <input
@@ -51,6 +53,7 @@ export default function WebsiteShop() {
 
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-end mb-4"><Link href="/demo?tab=shop" className="rounded-xl bg-teal-700 text-white px-4 py-2 text-sm font-semibold">Open Demo Cart</Link></div>
           {/* Category Filter */}
           <div className="flex gap-2 flex-wrap mb-8">
             {categories.map((cat) => (
@@ -90,7 +93,7 @@ export default function WebsiteShop() {
                   <div className="flex items-center justify-between mt-3">
                     <span className="text-base font-bold text-gray-900">${product.price.toFixed(2)}</span>
                     <button
-                      onClick={() => toast.info("Checkout is not available in this preview.")}
+                      onClick={() => {addProduct(product.id);toast.success("Added to your demo cart.");}} aria-label={"Add "+product.name+" to demo cart"}
                       className="p-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors"
                     >
                       <ShoppingCart className="w-4 h-4" />

@@ -43,9 +43,9 @@ export default function WebsiteHome() {
               Discover beauty professionals, explore services and find the right fit for your beauty routine.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 mt-8">
-              <Link href="/user/home">
+              <Link href="/demo?role=customer">
                 <button className="flex items-center justify-center gap-2 bg-white text-teal-700 font-semibold px-6 py-3.5 rounded-xl hover:bg-teal-50 transition-colors shadow-lg">
-                  Explore booking preview
+                  Try the interactive demo
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </Link>
@@ -60,7 +60,7 @@ export default function WebsiteHome() {
               <input aria-label="Search beauty services" placeholder="Search services, e.g. braids" value={query} onChange={e=>setQuery(e.target.value)} className="min-w-0 flex-1 px-3 text-gray-900 outline-none"/>
               <button type="submit" className="rounded-lg bg-teal-600 px-4 py-3 text-white font-semibold">Search</button>
             </form>
-            <p className="text-teal-100 text-sm mt-4">Preview: sample listings only. Live booking and verified provider search are not connected yet.</p>
+            <p className="text-teal-100 text-sm mt-4">Try client booking, salon-owner tools, StylCart and more with sample data.</p>
           </div>
         </div>
       </section>
@@ -133,7 +133,7 @@ export default function WebsiteHome() {
                 Register Your Salon
               </button>
             </Link>
-            <Link href="/user/home">
+            <Link href="/demo?role=customer">
               <button className="bg-teal-700 text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-teal-800 transition-colors border border-teal-500">
                 Book as Customer
               </button>

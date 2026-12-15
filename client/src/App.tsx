@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation, Link } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 
@@ -39,6 +39,7 @@ import AdminAppointments from "./pages/admin/AdminAppointments";
 import AdminGeneric from "./pages/admin/AdminGeneric";
 
 // Marketing Website
+import DemoWorkspace from "./pages/website/DemoWorkspace";
 import WebsitePrograms from "./pages/website/WebsitePrograms";
 import WebsiteHome from "./pages/website/WebsiteHome";
 import WebsiteAbout from "./pages/website/WebsiteAbout";
@@ -51,13 +52,18 @@ import WebsiteShop from "./pages/website/WebsiteShop";
 import WebsiteServices from "./pages/website/WebsiteServices";
 
 function Router() {
+  const [location] = useLocation();
+  const legacy = location !== "/" && location !== "/demo" && location !== "/login" && !location.startsWith("/website");
   return (
+    <>
+    {legacy && <div className="relative z-[60] bg-amber-100 text-amber-950 px-3 py-2 text-center text-xs font-medium">Static UI concept — sample data only. <Link href="/demo" className="underline font-bold">Open connected sandbox</Link></div>}
     <Switch>
       {/* Default: redirect to marketing website */}
       <Route path="/" component={WebsiteHome} />
 
       {/* Auth */}
-      <Route path="/login" component={Login} />
+      <Route path="/demo" component={DemoWorkspace} />
+      <Route path="/login" component={DemoWorkspace} />
 
       {/* ── Owner App ── */}
       <Route path="/appointments" component={Appointments} />
@@ -159,6 +165,7 @@ function Router() {
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
+    </>
   );
 }
 

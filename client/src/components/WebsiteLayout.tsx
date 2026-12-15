@@ -48,8 +48,8 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden 2xl:flex items-center gap-1">
-              {navLinks.map((link) => (
+            <nav className="hidden lg:flex items-center gap-1">
+              {navLinks.filter(link=>["Home","Services","Salons","Freelancers","StylCart","Membership"].includes(link.label)).map((link) => (
                 <Link key={link.href} href={link.href}>
                   <span className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                     location === link.href || location.startsWith(link.href + "/")
@@ -63,28 +63,28 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
             </nav>
 
             {/* CTA Buttons */}
-            <div className="hidden xl:flex items-center gap-3">
-              <Link href="/user/home">
+            <div className="hidden xl:flex items-center gap-2">
+              <Link href="/demo?role=customer">
                 <button className="text-sm font-medium text-gray-700 hover:text-teal-600 transition-colors">
-                  Book Now
+                  Booking Demo
                 </button>
               </Link>
-              <Link href="/login">
+              <Link href="/demo?role=owner">
                 <button className="text-sm font-medium text-teal-600 border border-teal-200 px-4 py-2 rounded-xl hover:bg-teal-50 transition-colors">
-                  Owner Login
+                  Owner Demo
                 </button>
               </Link>
-              <Link href="/admin/dashboard">
+              <Link href="/demo?role=admin">
                 <button className="text-sm font-medium bg-teal-600 text-white px-4 py-2 rounded-xl hover:bg-teal-700 transition-colors">
-                  Admin Panel
+                  Admin Demo
                 </button>
               </Link>
             </div>
 
             {/* Mobile Menu Toggle */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="2xl:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Open navigation menu" aria-expanded={mobileMenuOpen}
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -93,7 +93,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="2xl:hidden border-t border-gray-100 bg-white px-4 py-3 space-y-1">
+          <div className="border-t border-gray-100 bg-white px-4 py-3 grid gap-1 sm:grid-cols-3 lg:grid-cols-4">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}>
                 <div
@@ -107,14 +107,14 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
               </Link>
             ))}
             <div className="pt-2 flex gap-2">
-              <Link href="/user/home">
+              <Link href="/demo?role=customer">
                 <button className="flex-1 text-sm font-medium bg-teal-600 text-white px-4 py-2.5 rounded-xl hover:bg-teal-700 transition-colors">
-                  Book Now
+                  Booking Demo
                 </button>
               </Link>
-              <Link href="/login">
+              <Link href="/demo?role=owner">
                 <button className="flex-1 text-sm font-medium border border-teal-200 text-teal-600 px-4 py-2.5 rounded-xl hover:bg-teal-50 transition-colors">
-                  Owner Login
+                  Owner Demo
                 </button>
               </Link>
             </div>
@@ -122,7 +122,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
         )}
       </header>
 
-      <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-center text-xs py-2 px-4">Development preview — sample data only. No live booking, payments or registration.</div>
+      <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-center text-xs py-2 px-4">Development preview — try the interactive sandbox. No live booking, payments or registration.</div>
       {/* Main Content */}
       <main className="flex-1">{children}</main>
 
@@ -141,13 +141,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
               <p className="text-sm leading-relaxed mb-4">
                 The all-in-one platform connecting customers with top salons and beauty professionals.
               </p>
-              <div className="flex gap-3">
-                {[Facebook, Twitter, Instagram, Youtube].map((Icon, i) => (
-                  <button key={i} className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center hover:bg-teal-600 transition-colors">
-                    <Icon className="w-4 h-4" />
-                  </button>
-                ))}
-              </div>
+
             </div>
 
             {/* Quick Links */}
@@ -168,9 +162,9 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
             <div>
               <h4 className="text-white font-semibold mb-4 text-sm">For Business</h4>
               <ul className="space-y-2">
-                {["Register Your Salon", "Become a Freelancer", "Owner Login", "Pricing", "FAQ", "Help Center"].map((link) => (
+                {["Register Your Salon", "Become a Freelancer", "Owner Demo", "Pricing", "FAQ", "Help Center"].map((link) => (
                   <li key={link}>
-                    <span className="text-sm hover:text-teal-400 transition-colors cursor-pointer">{link}</span>
+                    <Link href={link==="FAQ"||link==="Help Center"?"/website/faq":link==="Pricing"?"/website/membership":link==="Owner Demo"?"/demo?role=owner":link==="Become a Freelancer"?"/website/freelancers":"/website/salons"} className="text-sm hover:text-teal-400">{link}</Link>
                   </li>
                 ))}
               </ul>
@@ -198,11 +192,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
 
           <div className="border-t border-white/10 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs">© 2026 StylistFactory. All rights reserved.</p>
-            <div className="flex gap-4 text-xs">
-              <Link href="/website/privacy"><span className="hover:text-teal-400 cursor-pointer">Privacy Policy</span></Link>
-              <Link href="/website/terms"><span className="hover:text-teal-400 cursor-pointer">Terms of Service</span></Link>
-              <Link href="/website/cookie"><span className="hover:text-teal-400 cursor-pointer">Cookie Policy</span></Link>
-            </div>
+            <Link href="/website/contact" className="text-xs hover:text-teal-400">Contact</Link>
           </div>
         </div>
       </footer>
