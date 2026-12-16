@@ -78,7 +78,7 @@ export default function WebsiteSalons() {
                     </div>
                     <span className="text-sm font-semibold text-gray-700">{salon.price}</span>
                   </div>
-                  <Link href="/user/home">
+                  <Link href="/demo?role=customer">
                     <button className="w-full mt-4 bg-teal-600 text-white font-semibold py-2.5 rounded-xl hover:bg-teal-700 transition-colors text-sm">
                       Book Now
                     </button>

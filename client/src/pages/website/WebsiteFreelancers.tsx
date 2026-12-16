@@ -33,12 +33,12 @@ export default function WebsiteFreelancers() {
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Find Top Freelance Stylists</h1>
             <p className="text-teal-100 text-lg mb-8">Book independent beauty professionals for home visits, events, and more.</p>
             <div className="flex gap-3">
-              <Link href="/user/home">
+              <Link href="/demo?role=customer">
                 <button className="bg-white text-teal-700 font-semibold px-6 py-3 rounded-xl hover:bg-teal-50 transition-colors">
                   Book a Freelancer
                 </button>
               </Link>
-              <Link href="/login">
+              <Link href="/demo?role=stylist&tab=membership">
                 <button className="bg-white/10 text-white font-semibold px-6 py-3 rounded-xl hover:bg-white/20 transition-colors border border-white/30">
                   Join as Freelancer
                 </button>
@@ -77,7 +77,7 @@ export default function WebsiteFreelancers() {
                   </div>
                   <div className="flex items-center justify-between mt-4">
                     <span className="text-sm font-bold text-gray-900">{f.price}</span>
-                    <Link href="/user/home">
+                    <Link href="/demo?role=customer">
                       <button className="text-xs font-semibold bg-teal-600 text-white px-4 py-2 rounded-xl hover:bg-teal-700 transition-colors">
                         Book Now
                       </button>
@@ -105,7 +105,7 @@ export default function WebsiteFreelancers() {
                   </li>
                 ))}
               </ul>
-              <Link href="/login">
+              <Link href="/demo?role=stylist&tab=membership">
                 <button className="flex items-center gap-2 bg-white text-teal-700 font-semibold px-6 py-3 rounded-xl hover:bg-teal-50 transition-colors">
                   Apply Now <ArrowRight className="w-4 h-4" />
                 </button>

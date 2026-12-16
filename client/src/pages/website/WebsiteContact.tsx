@@ -8,8 +8,10 @@ export default function WebsiteContact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success("Message sent! We'll get back to you within 24 hours.");
-    setForm({ name: "", email: "", subject: "", message: "" });
+    const body = [form.message, "", "From: "+form.name, "Email: "+form.email].join("\n");
+    window.location.href = "mailto:info@stylistfactory.com?subject="+encodeURIComponent(form.subject)+"&body="+encodeURIComponent(body);
+    toast.info("Your email app will open a draft. Send it there to deliver your message.");
+
   };
 
   return (
@@ -27,9 +29,9 @@ export default function WebsiteContact() {
             {/* Contact Info */}
             <div className="space-y-4">
               {[
-                { icon: Mail, title: "Email Us", info: "hello@stylistfactory.com", sub: "We reply within 24 hours", color: "text-teal-600 bg-teal-50" },
+                { icon: Mail, title: "Email Us", info: "info@stylistfactory.com", sub: "We reply within 24 hours", color: "text-teal-600 bg-teal-50" },
                 { icon: Phone, title: "Call Us", info: "(832) 833-5383", sub: "Mon–Fri, 9am–6pm EST", color: "text-blue-600 bg-blue-50" },
-                { icon: MapPin, title: "Visit Us", info: "363 N Sam Houston PKWY E, Suite 410", sub: "Houston, TX 77060", color: "text-purple-600 bg-purple-50" },
+                { icon: MapPin, title: "Visit Us", info: "411 N Sam Houston Pkwy, Suite 250C", sub: "Houston, TX 77060", color: "text-purple-600 bg-purple-50" },
                 { icon: Clock, title: "Business Hours", info: "Mon–Fri: 9am–6pm", sub: "Sat: 10am–4pm", color: "text-amber-600 bg-amber-50" },
               ].map((item) => {
                 const Icon = item.icon;
@@ -72,7 +74,7 @@ export default function WebsiteContact() {
                 </div>
                 <button type="submit" className="flex items-center gap-2 bg-teal-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-teal-700 transition-colors">
                   <Send className="w-4 h-4" />
-                  Send Message
+                  Open Email Draft
                 </button>
               </form>
             </div>
