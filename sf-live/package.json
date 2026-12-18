@@ -1,0 +1,17 @@
+{
+  "name": "stylist-factory-accounts",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "4.22.3",
+    "helmet": "8.3.1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "node server/start.mjs"
+  }
+}
