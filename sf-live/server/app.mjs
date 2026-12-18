@@ -53,7 +53,9 @@ export function createApp(options) {
  const [getState,createState,saveState]=[readSQL,newSQL,writeSQL].map(sql=>db.prepare(sql.replace('studios','profile_studios')));
  const read=id=>decode(getState.get(id));
  app.get('/api/studio',(req,res)=>res.json(read(req.pid)));
+ const guard=db.prepare("SELECT 1 FROM sessions s JOIN profiles p ON p.id=coalesce(s.profileId,s.userId) AND p.accountId=s.userId WHERE s.sid=? AND s.expires>? AND p.id=? AND p.status NOT IN ('suspended','rejected')");
  app.put('/api/studio',(req,res)=>{
+  if(!guard.get(req.login.sid,Date.now(),req.pid))fail(403,'Profile no longer available.');
   const input=req.body;
   const current=read(req.pid);
   let reason;
@@ -67,9 +69,12 @@ export function createApp(options) {
   res.json({revision:current.revision+1});
  });
  app.use('/api',(_req,res)=>cleanError(res,404,'Unknown endpoint.'));
- const redirects={login:'signin',signin:'signin',register:'register',signup:'register',account:'account',profile:'account',services:'services',appointments:'activity',calendar:'activity',membership:'membership',shop:'shop',network:'network',instructors:'instructors',chairs:'chairs','user/account':'account','user/home':'home','user/booking':'services','user/appointments':'activity','user/cart':'shop','user/services':'services','website/login':'signin','website/register':'register',studio:'home',dashboard:'account',admin:'account'};
+ const redirects={login:'signin',signin:'signin',register:'register',signup:'register',account:'account',profile:'account',services:'services',appointments:'activity',calendar:'activity',membership:'membership',shop:'shop',network:'network',instructors:'instructors',chairs:'chairs','user/account':'account','user/home':'home','user/booking':'services','user/appointments':'activity','user/cart':'shop','user/services':'services','website/login':'signin','website/register':'register',studio:'home',dashboard:'account'};
  for(const [path,page] of Object.entries(redirects))app.get('/'+path,(_req,res)=>res.redirect('/#'+page));
- app.get('/admin/*',(_req,res)=>res.redirect('/#account'));
+ const staffPage=(_req,res)=>res.set({'Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow'}).sendFile(resolve(root,'admin/index.html'));
+ app.get(['/admin','/admin/index.html'],staffPage);
+ app.get('/admin/:area([a-zA-Z-]+)',(req,res)=>res.redirect('/admin#'+req.params.area.toLowerCase()));
+ app.get('/admin/*/*',(_req,res)=>res.redirect('/admin'));
  app.get(['/', '/studio.html'],(_req,res)=>res.set('Cache-Control','no-cache').sendFile(resolve(root,'studio.html')));
  app.use(express.static(root,{index:false,maxAge:0,dotfiles:'ignore'}));
  if(legacyDir&&existsSync(resolve(legacyDir,'index.html'))){

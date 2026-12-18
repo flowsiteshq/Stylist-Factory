@@ -248,6 +248,7 @@
       if(scope.isConnected)submit.disabled=true;
     });
   }
+  const statusLabel=status=>({active:'Active',pending:'Review pending',rejected:'Declined',suspended:'Suspended'})[status]||'Inactive';
   function roleList(user){
     const list=profiles(user),canAdd=remaining(user).length>0;
     const cards=list.map(profile=>{
@@ -255,7 +256,7 @@
       const action=selected?'<span class="sfa-current">In use</span>':
         '<button type="button" class="pill" data-sfa="switch-role" data-id="'+safe(profile.id)+'" aria-label="Switch to '+safe(role.label)+'">Switch</button>';
       return '<li'+(selected?' aria-current="true"':'')+'><div><b>'+safe(role.label)+'</b><span>'+safe(profile.name)+'</span>'+
-        '<small>'+ (profile.status==='active'?'Active':'Review pending')+'</small></div>'+action+'</li>';
+        '<small>'+ statusLabel(profile.status)+'</small></div>'+action+'</li>';
     }).join('');
     return '<section class="sfa-roles"><div class="spread wrap"><h2>My roles</h2>'+
       (canAdd?'<button class="pill" type="button" data-sfa="add-role">'+icon('plus')+'Add a role</button>':'')+'</div>'+
@@ -267,16 +268,16 @@
     if(!user){signin();return}
     const [,action,requested]=location.hash.split('/');
     if(action==='add'&&remaining(user).includes(requested)){addRole(requested);return}
-    const r=pick(user.role),pending=user.status!=='active';
+    const r=pick(user.role),pending=user.status==='pending',restricted=['suspended','rejected'].includes(user.status);
     const label=user.provider==='both'?'Email and Google':user.provider==='google'?'Google':'Email';
     const fields=[['Current role',r.label],['Sign-in method',label],['Email',user.email],[specialtyLabel(user.role),user.specialty],['Location',user.area]];
     const shortcuts=[[r.path,r.title,r.image],['activity','My activity','makeup'],['network','StylNet','color'],
       r.path==='shop'?['services','Explore services','braids']:['shop','StyleCart','serum1']];
     current().innerHTML='<section class="inner sfa sfa-dash"><div class="spread wrap sfa-top"><div class="label">My account</div>'+signout+'</div>'+
-      '<div class="sfa-info"><section><h1>'+safe(user.name)+'</h1><p class="sfa-status">'+safe(r.label)+' · '+(pending?'Review pending':'Active')+'</p>'+
-      (pending?'<p>Your profile is saved. This role needs approval before activation.</p>':'')+
+      '<div class="sfa-info"><section><h1>'+safe(user.name)+'</h1><p class="sfa-status">'+safe(r.label)+' · '+statusLabel(user.status)+'</p>'+
+      (restricted?'<p>This profile is unavailable. Contact Stylist Factory if you need help with this decision.</p>':pending?'<p>Your profile is saved. This role needs approval before activation.</p>':'')+
       (user.bio?'<p class="sfa-bio">'+safe(user.bio)+'</p>':'')+
-      '<div class="row wrap"><button class="cta" type="button" data-sfa="edit">Edit profile</button><a class="pill" href="#membership">Membership plans</a></div>'+alert+'</section>'+
+      '<div class="row wrap">'+(restricted?'':'<button class="cta" type="button" data-sfa="edit">Edit profile</button>')+'<a class="pill" href="#membership">Membership plans</a></div>'+alert+'</section>'+
       '<section class="sfa-details"><h2>Account details</h2><dl>'+fields.filter(([,v])=>v).map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+safe(v)+'</dd></div>').join('')+'</dl>'+
       (user.code?'<div class="sfa-code"><label for="sf-referral">Referral code</label><input type="text" readonly id="sf-referral" value="'+safe(user.code)+'"><button data-sfa="copy" class="bare gold" type="button" aria-label="Copy referral code">Copy</button></div>':'')+
       (canLink(user)?'<button data-sfa="link-google" class="pill sfa-link-google" type="button">Connect Google</button>':'')+'</section></div>'+roleList(user)+

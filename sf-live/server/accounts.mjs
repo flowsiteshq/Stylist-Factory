@@ -1,4 +1,6 @@
 import {randomBytes,randomUUID,createHash,timingSafeEqual,scrypt} from 'node:crypto';
+import express from 'express';
+import {initAdmin} from './admin.mjs';
 import {promisify} from 'node:util';
 import {verifyGoogle as verify} from './google.mjs';
 const derive=promisify(scrypt);
@@ -37,7 +39,7 @@ async function stretch(pw,salt){
  try{return await derive(pw,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})}
  finally{hashing--}
 }
-export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verify,reviewers=[]}){
+export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verify,reviewers=[],adminEmails=[]}){
  const secure=origin.startsWith('https:');
  const cookie=secure?'__Host-sfactory':'sf_local';
  const opts={httpOnly:true,secure,sameSite:'lax',path:'/'};
@@ -62,6 +64,8 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
   add('accounts','lastProfileId');
   add('sessions','profileId');
   add('sessions','method');
+  add('sessions','verifiedEmail');
+  add('sessions','staffGrant');
   db.exec(`
    CREATE TABLE IF NOT EXISTS profiles (
     id TEXT PRIMARY KEY, accountId TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -81,20 +85,22 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
  const read=(account,id)=>one('SELECT '+profileFields+' FROM profiles WHERE accountId=? AND id=?',account,id);
  const byMail=email=>one('SELECT * FROM accounts WHERE email=?',email);
  const bySub=sub=>one('SELECT * FROM accounts WHERE googleSub=?',sub);
- const allowed=req=>req.login?.method==='google'&&reviewers.length>0&&reviewers.includes(one('SELECT googleSub FROM accounts WHERE id=?',req.uid)?.googleSub);
  function user(req){
   const a=one('SELECT email,provider FROM accounts WHERE id=?',req.uid);
   const profiles=db.prepare('SELECT '+profileFields+' FROM profiles WHERE accountId=? ORDER BY createdAt,id').all(req.uid);
   const current=profiles.find(p=>p.id===req.pid);
   check(current,401,'Please sign in again.');
-  return {...current,...a,accountId:req.uid,profiles,reviewer:allowed(req)}
+  const adminRole=admin.roleFor(req);
+  return {...current,...a,accountId:req.uid,profiles,reviewer:Boolean(adminRole),adminRole}
  }
- function session(req,res,id=null,method=null){
+ function session(req,res,id=null,method=null,verifiedEmail=null){
   const profileId=id?(one('SELECT lastProfileId FROM accounts WHERE id=?',id)?.lastProfileId||id):null;
   const token=key(),sid=digest(token),ms=id?week:3*ten;
   if(req.login)run('DELETE FROM sessions WHERE sid=?',req.login.sid);
   const s={sid,userId:id,profileId,method,expires:Date.now()+ms,nonce:key(),issued:Date.now()};
-  run('INSERT INTO sessions(sid,userId,expires,nonce,issued,profileId,method) VALUES(?,?,?,?,?,?,?)',sid,id,s.expires,s.nonce,s.issued,profileId,method);
+  s.verifiedEmail=verifiedEmail;
+  s.staffGrant=method==='google'?admin.claim(id,verifiedEmail):null;
+  run('INSERT INTO sessions(sid,userId,expires,nonce,issued,profileId,method,verifiedEmail,staffGrant) VALUES(?,?,?,?,?,?,?,?,?)',sid,id,s.expires,s.nonce,s.issued,profileId,method,s.verifiedEmail,s.staffGrant);
   res.cookie(cookie,token,{...opts,maxAge:ms});
   req.login=s;req.uid=id;req.pid=profileId;return s;
  }
@@ -105,6 +111,7 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
   if(!rec||rec.until<Date.now())limits.set(k,rec={count:0,until:Date.now()+windowMs});
   check(++rec.count<=max,429,'Too many attempts. Please wait before trying again.');
  }
+ app.use('/api/admin',express.json({limit:24000}));
  let sweep=0;
  app.use('/api',(req,res,next)=>{
   const now=Date.now();
@@ -119,6 +126,15 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
   req.pid=req.login?.profileId||req.uid;
   if(req.uid&&!read(req.uid,req.pid))fail(401,'Invalid account session.');
   if(req.get('X-Account')&&req.get('X-Account')!==(req.pid||'guest'))return res.status(401).json({error:'The signed-in account changed. Reload this page.'});
+  next();
+ });
+ const admin=initAdmin(app,db,{roles,reviewers,adminEmails,atomic,check,run,one,text});
+ const restricted=p=>p.status==='suspended'||p.status==='rejected';
+ app.use('/api/studio',(req,res,next)=>{
+  if(req.uid&&restricted(read(req.uid,req.pid))){
+   if(req.method==='GET')return res.json({revision:0,state:null});
+   fail(403,'This profile is unavailable.');
+  }
   next();
  });
  app.get('/api/auth/session',(req,res)=>{
@@ -136,8 +152,8 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
  const denied='Sign in again to continue.';
  const conflict='This email is already registered. Sign in using the original method.';
  function validSession(req){check(req.login&&one('SELECT sid FROM sessions WHERE sid=? AND expires>?',req.login.sid,Date.now()),401,denied)}
- function start(req,res,id,code=200,method='email'){
-  validSession(req);session(req,res,id,method);res.status(code).json({user:user(req)});
+ function start(req,res,id,code=200,method='email',verifiedEmail=null){
+  validSession(req);session(req,res,id,method,verifiedEmail);res.status(code).json({user:user(req)});
  }
  function create(req,res,email,profile,auth){
   validSession(req);
@@ -151,7 +167,7 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
   check(created.changes,409,conflict);
   run('INSERT INTO profiles(accountId,'+profileFields+') SELECT id,'+profileFields+' FROM accounts WHERE id=?',id);
   });
-  start(req,res,id,201,auth.sub?'google':'email');
+  start(req,res,id,201,auth.sub?'google':'email',auth.sub?email:null);
  }
  app.use('/api/auth',(req,res,next)=>{
   if(req.method!=='POST')return res.status(405).json({error:'Invalid method.'});
@@ -188,16 +204,19 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
  app.post('/api/auth/google',wrap(async(req,res)=>{
   const g=await googleIdentity(req);
   const existing=bySub(g.sub);
-  if(existing)return start(req,res,existing.id,200,'google');
   const email=mailbox(g.email);
+  if(existing)return start(req,res,existing.id,200,'google',email);
+  const adminPortal=req.body.adminPortal===true;
+  if(adminPortal)check(admin.canEnroll(g.sub,email),403,'This Google account has no staff access.');
   check(!byMail(email),409,'This email is already registered. Sign in with your password, then connect Google in your account.');
   const pending=session(req,res);
-  run('UPDATE sessions SET googleInfo=?,expires=? WHERE sid=?',JSON.stringify({sub:g.sub,email}),Date.now()+ten,pending.sid);
+  run('UPDATE sessions SET googleInfo=?,expires=? WHERE sid=?',JSON.stringify({sub:g.sub,email,adminPortal}),Date.now()+ten,pending.sid);
   res.json({onboard:true,email,name:g.name||''});
  }));
  app.post('/api/auth/complete-google',(req,res)=>{
   check(req.login.googleInfo,401,'Please sign in with Google again.');
   const g=JSON.parse(req.login.googleInfo);
+  if(g.adminPortal)check(admin.canEnroll(g.sub,g.email),403,'This Google account has no staff access.');
   create(req,res,g.email,details(req.body,req.body.role),{sub:g.sub});
  });
  app.post('/api/auth/link-google',wrap(async(req,res)=>{
@@ -242,30 +261,26 @@ export function initAccounts(app,db,{origin,googleClientId='',verifyGoogle=verif
  app.post('/api/auth/profile',(req,res)=>{
   check(req.uid,401,denied);
   const me=read(req.uid,req.pid);
+  check(!restricted(me),403,'Contact the team about this profile.');
   check(!['id','provider','email','role','status','code'].some(k=>Object.hasOwn(req.body,k)),400,'Your account type and sign-in details are protected.');
   const p=details(req.body,me.role);
   const status=me.role!=='Client'&&(me.name!==p[0]||me.specialty!==p[1])?'pending':me.status;
   atomic(()=>{
-   run('UPDATE profiles SET name=?,specialty=?,area=?,bio=?,status=? WHERE id=? AND accountId=?',...p,status,me.id,req.uid);
+   run('UPDATE profiles SET name=?,specialty=?,area=?,bio=?,status=?,version=version+1 WHERE id=? AND accountId=?',...p,status,me.id,req.uid);
    if(me.id===req.uid)run('UPDATE accounts SET name=?,specialty=?,area=?,bio=?,status=? WHERE id=?',...p,status,me.id);
   });
   res.json({user:user(req)});
  });
  app.get('/api/reviews',(req,res)=>{
-  check(req.uid&&allowed(req),403,'Reviewer access required.');
-  const pending=db.prepare("SELECT id,name,role,specialty,area,createdAt FROM profiles WHERE status='pending' AND accountId<>? ORDER BY createdAt LIMIT 100").all(req.uid);
+  req.adminRole=admin.roleFor(req);
+  check(req.adminRole,403,'Reviewer access required.');
+  const pending=db.prepare("SELECT id,name,role,specialty,area,createdAt,version FROM profiles WHERE status='pending' AND accountId<>? ORDER BY createdAt LIMIT 100").all(req.uid);
   res.json({pending});
  });
  app.post('/api/auth/review',(req,res)=>{
-  check(req.uid&&allowed(req),403,'Reviewer access required.');
-  const {id}=req.body;
-  check(typeof id==='string'&&id!==req.uid);
-  check(!read(req.uid,id),400,'You cannot approve your own roles.');
-  atomic(()=>{
-  check(run("UPDATE profiles SET status='active' WHERE id=? AND status='pending'" ,id).changes,409,'This application is no longer pending.');
-  run("UPDATE accounts SET status='active' WHERE id=?",id);
-  run('INSERT INTO reviews_log VALUES(?,?,?,?)',id,req.uid,'approved',Date.now());
-  });
+  req.adminRole=admin.roleFor(req);
+  check(req.adminRole,403,'Reviewer access required.');
+  admin.decision(req,{id:req.body.id,version:req.body.version??0,action:'approve'});
   res.json({user:user(req)});
  });
 }
