@@ -1,0 +1,109 @@
+/* Account screens use the same photography, display type and brass accents as Explore. */
+.sfa{padding-block:clamp(30px,4.5vw,76px);overflow-wrap:anywhere}
+.sfa *{min-width:0}
+.sfa h1{font-size:clamp(2.8rem,4.3vw,5.5rem);line-height:1.08;letter-spacing:-.042em;margin:14px 0 18px}
+.sfa h1:focus{outline:0}
+.sfa h2{font-size:clamp(1.8rem,2.3vw,2.7rem)}
+.sfa .cta,.sfa .pill{white-space:normal;text-align:center}
+.sfa .cta:hover{color:#24180d}
+.sfa-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,1fr);gap:clamp(30px,6vw,118px);align-items:center;max-width:1280px}
+.sfa-art{position:relative;align-self:stretch;min-height:560px;overflow:hidden;border-radius:32px;isolation:isolate;background:#2c1d11}
+.sfa-art img{position:absolute;inset:0;width:100%;height:100%;object-position:52% center}
+.sfa-art:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#150b0333,transparent 50%),linear-gradient(to top,#100c0655,transparent 45%);box-shadow:inset 0 0 0 1px #ffffff18;border-radius:inherit}
+.sfa-content{width:min(100%,495px);justify-self:center;padding-block:20px}
+.sfa-content>p{max-width:50ch}
+.sfa-google{display:flex;justify-content:center;margin-top:26px;max-width:100%}
+.sfa-google iframe{max-width:100%!important}
+.sfa-google:empty{margin-top:0}
+.sfa-google:empty+.sfa-or,.sfa-google[hidden]+.sfa-or{display:none}
+.sfa-or{display:flex;align-items:center;gap:18px;margin-top:20px;font-size:.875rem;color:var(--muted)}
+.sfa-or:before,.sfa-or:after{content:"";height:1px;background:var(--stroke);flex:1}
+.sfa-google-user{display:grid;gap:3px;border-left:2px solid var(--gold);margin-top:20px;padding:6px 16px}
+.sfa-google-user span{font-size:.875rem;color:var(--muted)}
+.sfa-form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:24px}
+.sfa-field{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.sfa-field label,.sfa-more summary{font-size:.96rem}
+.sfa-field .field,.sfa-field select{width:100%;font-size:1rem;border-radius:14px;background-color:#fff1de09;min-height:50px;transition:border-color .2s}
+.sfa-field .field:focus,.sfa-field select:focus{outline:2px solid #e1b57344;outline-offset:2px;border-color:var(--gold)}
+.sfa-field .field::placeholder{color:#a9a096}
+.sfa-field .select{width:100%;max-width:none}
+.sfa-field option{background-color:#221f1a;color:#fff}
+.sfa-pass{position:relative}
+.sfa-pass input{padding-right:76px}
+.sfa-pass button{position:absolute;inset:0 4px 0 auto;border-radius:12px;color:var(--gold);width:66px;font-size:.93rem}
+.sfa-pass button:hover{color:white}
+.sfa-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sfa-pair>.sfa-field:only-child{grid-column:1/-1}
+.sfa-special>small{display:block;margin-top:6px}
+.sfa-more{border-block:1px solid var(--stroke)}
+.sfa-more summary{cursor:pointer;padding-block:14px}
+.sfa-more summary::marker{color:var(--gold)}
+.sfa-more summary span{float:right;font-size:.87rem;color:var(--muted)}
+.sfa-more .sfa-field{padding-bottom:16px}
+.sfa-form .cta{min-height:52px}
+.sfa .sfa-alert{border:1px solid #ed9e7240;padding:12px 14px;background:#dd784215;border-radius:12px;color:#ffd5bd;font-size:.95rem}
+.sfa-content .sfa-alt{text-align:center;margin:24px auto 0}
+.sfa-alt a,.sfa-alt button{padding:4px;color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.sfa-alt a:hover,.sfa-alt button:hover{color:var(--light)}
+.sfa-content[aria-busy=true] .sfa-google{opacity:.6;pointer-events:none}
+.sfa-dash{max-width:1280px}
+.sfa-top{margin-bottom:28px}
+.sfa-info{display:grid;grid-template-columns:1fr minmax(360px,1fr);gap:clamp(32px,5vw,82px);align-items:center}
+.sfa-info>section:first-child{display:grid;gap:18px}
+.sfa-info h1{margin:0}
+.sfa-info .sfa-status{color:var(--gold);font-size:1.06rem}
+.sfa-bio{white-space:pre-line;max-width:52ch}
+.sfa-info .row{margin-top:8px}
+.sfa-details{padding:clamp(20px,2.5vw,40px);border-radius:25px;background:radial-gradient(ellipse at top right,#65442465,transparent 70%),#1a1816;border:1px solid var(--stroke)}
+.sfa-details dl{margin:18px 0 0}
+.sfa-details dl>div,.sfa-code{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--stroke)}
+.sfa-details dl>div:last-child{border-bottom:0;padding-bottom:0}
+.sfa-details dt,.sfa-code label{color:var(--muted);flex:none}
+.sfa-details dd{text-align:right;margin:0}
+.sfa-code{align-items:center;border-top:1px solid var(--stroke);border-bottom:0;margin-top:12px;padding:6px 0 0;gap:10px}
+.sfa-code input{flex:1;border:none;background:none;text-align:right;letter-spacing:.05em;font-weight:700}
+.sfa-preview{margin-top:clamp(32px,5vw,76px);padding-top:32px;border-top:1px solid var(--stroke)}
+.sfa-preview h2{margin-bottom:9px}
+.sfa-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:24px}
+.sfa-links .tile{aspect-ratio:1.44}
+.sfa-links .tile img{object-position:50% 36%}
+.sfa-links .tile b{line-height:1.2;color:white;text-shadow:0 1px 6px #000}
+.sfa-edit{max-width:660px}
+.sfa-edit .sfa-form{margin-top:32px}
+@media(max-width:960px){
+  .sfa-entry{grid-template-columns:minmax(0,1fr) minmax(405px,1.25fr);gap:36px}
+  .sfa-info{grid-template-columns:1fr 1.12fr;gap:24px}
+  .sfa-links .tile{aspect-ratio:1.1}
+}
+@media(max-width:760px){
+  .sfa{padding-block:26px}
+  .sfa-entry{display:block;max-width:560px}
+  .sfa-art{min-height:0;height:clamp(120px,20vh,170px);border-radius:20px;margin-bottom:24px}
+  .sfa-art img{object-position:50% 36%}
+  .sfa-content{width:100%;padding:0}
+  .sfa h1{margin:12px 0;font-size:clamp(2.45rem,8vw,3.6rem)}
+  .sfa-content .label{font-size:.75rem}
+  .sfa-form{margin-top:18px;gap:15px}
+  .sfa-google{margin-top:18px}
+  .sfa-or{margin-top:14px}
+  .sfa-info{grid-template-columns:minmax(0,1fr)}
+  .sfa-info h1,.sfa-info .row{margin:0}
+  .sfa-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sfa-links .tile{aspect-ratio:1.05}
+  .sfa-top{margin-bottom:20px}
+  .sfa-info .pill,.sfa-info .cta{padding-inline:14px}
+  .sfa-details dl>div{gap:10px}
+}
+@media(max-width:475px){
+  .sfa-pair{grid-template-columns:minmax(0,1fr)}
+  .sfa-code{display:grid;grid-template-columns:1fr auto}
+  .sfa-code label{grid-column:span 2;padding-top:8px}
+  .sfa-code input{text-align:left;width:100%}
+  .sfa-details dl>div{align-items:start;flex-direction:column;gap:3px}
+  .sfa-details dd{text-align:left}
+  .sfa-details dt{font-size:.9rem}
+  .sfa-top .label:before{width:18px}
+}
+@media(max-width:360px),(max-height:650px) and (max-width:760px){
+  .sfa-art{display:none}
+}

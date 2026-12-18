@@ -1,0 +1,52 @@
+.chair-hub,.chair-sheet{overflow-wrap:anywhere}
+.chair-bar{margin:2rem 0 .6rem;gap:1rem}
+.chair-bar .tabs{gap:clamp(.75rem,2vw,1.7rem)}
+.chair-bar .tab{white-space:nowrap}
+.chair-note{margin-bottom:1.8rem}
+.chair-note a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.chair-filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:1.8rem}
+.chair-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chair-fields>*,.chair-hub .mini,.chair-sheet .mini,.chair-sheet .field,.chair-sheet .select,.chair-filter .select,.chair-hub .field{min-width:0;max-width:100%}
+.chair-sheet .select,.chair-sheet select,.chair-hub select{width:100%;min-width:0;background-color:var(--soft);border-radius:14px}
+.chair-sheet input[type=date],.chair-hub input[type=date]{line-height:1.2;max-width:100%;min-height:48px}
+.chair-check{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:48px;color:var(--light)}
+.chair-check input{accent-color:var(--gold);margin:0;width:18px;height:18px}
+.chair-filter .chair-check{margin-inline:8px}
+.chair-card{display:flex;flex-direction:column;gap:1.1rem}
+.chair-card .frame img{aspect-ratio:1.6;object-position:center 47%}
+.chair-card h3{font-size:clamp(1.3rem,1.8vw,2rem)}
+.chair-card .cta{margin-top:auto}
+.chair-error{color:#ffb491}
+.chair-error:empty{display:none}
+.chair-summary strong,.chair-sheet .spread strong{color:var(--gold)}
+.chair-sheet .cta{white-space:normal}
+.chair-record{padding:18px 20px;border-radius:20px;background:#ffffff06;border:1px solid var(--stroke);gap:18px}
+.chair-empty{padding:1.25rem 0;color:var(--muted)}
+.chair-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.chair-days button{text-align:left;border-radius:16px;background:#ffffff07;border:1px solid var(--stroke);padding:14px}
+.chair-days .selected,.chair-days button:hover{background:#453626;color:var(--gold);border-color:var(--gold)}
+.chair-hub details summary{cursor:pointer;color:var(--gold);padding:14px 0}
+.chair-hub details .chair-record{margin-bottom:12px}
+@media(max-width:1050px){
+  .chair-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .chair-filter .mini{flex:auto}
+}
+@media(max-width:650px){
+  .chair-fields{grid-template-columns:minmax(0,1fr)}
+  .chair-hours{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chair-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chair-filter>label:first-child{grid-column:1/-1}
+  .chair-filter .chair-check{margin-inline:0;font-size:.875rem}
+  .chair-filter select,.chair-sheet select{padding-left:10px;padding-right:28px}
+  .chair-filter .select svg,.chair-sheet .select svg{right:8px}
+  .chair-days{display:flex;overflow-x:auto;padding:4px;margin:-4px;scroll-snap-type:x mandatory}
+  .chair-days button{min-width:132px;scroll-snap-align:start;font-size:.925rem}
+  .chair-bar .tabs{gap:15px}
+  .chair-bar .tab{font-size:.885rem}
+  .chair-hub .sub h1{font-size:clamp(2.6rem,11vw,3.6rem)}
+}
+@media(max-width:385px){
+  .chair-filter{grid-template-columns:minmax(0,1fr)}
+  .chair-bar .tabs{gap:9px}
+  .chair-bar .tab{font-size:.83rem}
+}
