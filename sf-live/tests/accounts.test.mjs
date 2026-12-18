@@ -1,3 +1,4 @@
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
@@ -92,7 +93,7 @@ async function fixture(t, verifyGoogle = async () => { throw Error('unexpected p
       write: (revision, state, headers) => send('PUT', '/api/studio', { revision, state }, headers)
     };
   }
-  return { browser, restart: async () => { await stop(); await start(); } };
+  return { browser, restart: async prepare => { await stop(); if(prepare)prepare(config.dbPath); await start(); } };
 }
 
 async function expectStatus(promise, expected) {
@@ -163,7 +164,7 @@ test('registration rejects invalid password lengths and administrative role', as
 test('professional registrations stay pending and profile edits cannot change role, status, or another account', async t => {
   const { browser } = await fixture(t);
   const a = browser(), owner = await register(a, registration());
-  for (const role of ['Professional','Salon','School','Instructor']) {
+  for (const role of ['Professional','Salon','School','Instructor','Mentor','Apprentice','Seller']) {
     const c = browser();
     const user = await register(c, registration(role.toLowerCase()+'@example.test', role));
     const changed = { name:'Sam Example', specialty:'Braids', area:'Midtown', bio:'Example biography' };
@@ -280,4 +281,59 @@ test('only a configured reviewer can approve a pending professional and identity
   await expectStatus(reviewer.post('review',{id:application.id}),409);
   await expectStatus(applicant.post('profile',{name:profile.name,specialty:'Barbering',area:'Midtown',bio:'Updated'}),200);
   assert.equal((await applicant.session()).data.user.status,'pending');
+});
+
+test('role profiles retain independent workspaces, reject cross-account switches and survive restart', async t => {
+  const {browser,restart}=await fixture(t);
+  const a=browser(), b=browser(), info=registration();
+  const primary=await register(a,info), foreign=await register(b,registration('test2@example.test'));
+  await expectStatus(a.write(0,snapshot()),200);
+  const added=(await expectStatus(a.post('add-role',{...profile,role:'Salon',status:'active'}),201)).user;
+  assert.equal(added.status,'pending');
+  assert.equal(added.accountId,primary.id);
+  assert.equal(added.profiles.length,2);
+  assert.deepEqual(await expectStatus(a.read(),200),{revision:0,state:null});
+  await expectStatus(a.read({'X-Account':primary.id}),401);
+  await expectStatus(a.write(0,snapshot(),{'X-Account':primary.id}),401);
+  await expectStatus(a.post('switch-role',{id:foreign.id}),403);
+  await expectStatus(a.post('add-role',{...profile,role:'Salon'}),409);
+  await expectStatus(a.post('add-role',{...profile,role:'Admin'}),400);
+  await expectStatus(a.write(0,{...snapshot(),cart:[0,1,0]}),200);
+  await expectStatus(a.post('logout',{}),200);
+  await restart();
+  const returning=browser();
+  await returning.session();
+  const current=(await expectStatus(returning.post('login',info),200)).user;
+  assert.equal(current.id,added.id);
+  assert.deepEqual((await expectStatus(returning.read(),200)).state.cart,[0,1,0]);
+  const back=(await expectStatus(returning.post('switch-role',{id:primary.id}),200)).user;
+  assert.equal(back.status,'active');
+  assert.deepEqual(await expectStatus(returning.read(),200),{revision:1,state:snapshot()});
+});
+
+test('upgrading a single-profile account keeps the session, password and original workspace', async t=>{
+  const {browser,restart}=await fixture(t), a=browser(), info=registration();
+  const created=await register(a,info);
+  await expectStatus(a.write(0,snapshot()),200);
+  await restart(path=>{
+    const db=new DatabaseSync(path);
+    try {
+      db.exec(`
+        INSERT INTO studios SELECT * FROM profile_studios;
+        DROP TABLE profile_studios;
+        DROP TABLE profiles;
+        ALTER TABLE accounts DROP COLUMN lastProfileId;
+        ALTER TABLE sessions DROP COLUMN profileId;
+        ALTER TABLE sessions DROP COLUMN method;
+      `);
+    } finally { db.close(); }
+  });
+  assert.equal((await expectStatus(a.session(),200)).user.id,created.id);
+  assert.deepEqual(await expectStatus(a.read(),200),{revision:1,state:snapshot()});
+  await expectStatus(a.post('logout',{}),200);
+  await a.session();
+  assert.equal((await expectStatus(a.post('login',info),200)).user.id,created.id);
+  await expectStatus(a.write(1,{...snapshot(),cart:[0,0,1]}),200);
+  await restart();
+  assert.deepEqual((await expectStatus(a.read(),200)).state.cart,[0,0,1]);
 });

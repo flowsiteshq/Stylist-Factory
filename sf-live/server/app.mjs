@@ -50,18 +50,19 @@ export function createApp(options) {
   if(!req.uid)return cleanError(res,401,'Sign in to continue.');
   next();
  },express.json({limit:900000}));
- const read=id=>decode(db.prepare(readSQL).get(id));
- app.get('/api/studio',(req,res)=>res.json(read(req.uid)));
+ const [getState,createState,saveState]=[readSQL,newSQL,writeSQL].map(sql=>db.prepare(sql.replace('studios','profile_studios')));
+ const read=id=>decode(getState.get(id));
+ app.get('/api/studio',(req,res)=>res.json(read(req.pid)));
  app.put('/api/studio',(req,res)=>{
   const input=req.body;
-  const current=read(req.uid);
+  const current=read(req.pid);
   let reason;
   try{reason=validateChange(input,current)}catch{fail(400,'Invalid studio data.')}
   if(reason)fail(...reason);
   const s=input.state;
   if(s.member||s.profiles?.length||Object.hasOwn(s,'__proto__')||Object.hasOwn(s,'constructor'))fail(422,'Profile data must be updated from your account.');
   const body=JSON.stringify(s);
-  const saved=current.revision===0?db.prepare(newSQL).run(req.uid,body,Date.now()):db.prepare(writeSQL).run(body,Date.now(),req.uid,current.revision);
+  const saved=current.revision===0?createState.run(req.pid,body,Date.now()):saveState.run(body,Date.now(),req.pid,current.revision);
   if(!saved.changes)fail(409,'Another tab saved changes first. Reload and try again.');
   res.json({revision:current.revision+1});
  });

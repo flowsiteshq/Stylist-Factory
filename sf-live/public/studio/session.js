@@ -1,11 +1,12 @@
 'use strict';
 (() => {
  const auth='/api/auth/';
- let current=null,googleScript,configured=null;
+ let current=null,googleScript,configured=null,lastButton=null;
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('sf-account'):null;
  if(channel)channel.onmessage=()=>location.reload();
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  window.sfUser=null;
+ window.sfGoogleEnabled=false;
  const headers=()=>({'Content-Type':'application/json','X-Studio':'private-v2','X-Account':window.sfUser?.id||'guest'});
  window.sfHeaders=headers;
  async function getSession(){
@@ -16,19 +17,20 @@
  window.sfBegin=async()=>{
   current=await getSession();
   window.sfUser=current.user;
+  window.sfGoogleEnabled=!!current.googleClientId;
   await fetchStudio();
  };
  window.sfAuthPost=async(operation,body)=>{
   const response=await fetch(auth+operation,{method:'POST',headers:headers(),body:JSON.stringify(body)});
   const result=await response.json();
   if(!response.ok){
-   if(operation==='google'){
+   if(operation==='google'||operation==='link-google'){
     current=await getSession();
-    const target=document.querySelector('.sfa-google');
-    if(target&&configured)await window.sfGoogleButton(target,configured);
+    if(lastButton?.isConnected&&configured)await window.sfGoogleButton(lastButton,configured);
    }
    throw Error(result.error||'Unable to process this request.');
   }
+  if(operation==='google' && result.onboard)current=await getSession();
   return result
  };
  window.sfSignedIn=async newUser=>{
@@ -45,17 +47,21 @@
  };
  window.sfGoogleButton=async(el,callback)=>{
   if(!current?.googleClientId)return false;
-  configured=callback;
+  configured=callback;lastButton=el;
   if(!googleScript){
    googleScript=new Promise((resolve,reject)=>{
     const tag=document.createElement('script');
-    tag.onload=resolve;tag.onerror=reject;
+    tag.onload=resolve;tag.onerror=()=>{tag.remove();googleScript=null;reject(new Error('Could not load Google Sign-In.'))};
     tag.src='https://accounts.google.com/gsi/client';tag.async=true;
     document.head.append(tag);
    });
   }
   await googleScript;
-  if(!el.isConnected)return false;
+  if(!el.isConnected||lastButton!==el)return false;
+  const fresh=await getSession();
+  if(!el.isConnected||lastButton!==el)return false;
+  if(fresh.user?.id!==window.sfUser?.id){location.reload();return false}
+  current=fresh;
   const id=window.google.accounts.id;
   id.initialize({client_id:current.googleClientId,nonce:current.nonce,ux_mode:'popup',auto_select:false,callback:({credential})=>{if(el.isConnected)callback(credential)}});
   el.replaceChildren();

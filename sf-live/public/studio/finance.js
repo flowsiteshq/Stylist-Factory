@@ -46,7 +46,7 @@ async function persist(){
 }
 for(const ev of ['submit','click'])document.addEventListener(ev,e=>{if(saving){e.preventDefault();e.stopImmediatePropagation()}},true);
 let activeWallet='client';
-const walletKey=()=>({Client:'client',Professional:'pro',Salon:'salon',School:'school',Instructor:'teacher0'}[state.member?.role]||'client');
+const walletKey=()=>({Client:'client',Professional:'pro',Salon:'salon',School:'school',Instructor:'teacher0',Mentor:'pro',Apprentice:'client',Seller:'store'}[state.member?.role]||'client');
 function walletContents(k){
  const moving=state.ledger.slice().reverse().filter(e=>[e.from,e.to].includes(k));
  const canAdd=['client','school','salon','pro'].includes(k);

@@ -69,11 +69,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
                   Booking Demo
                 </button>
               </Link>
-              <Link href="/demo?role=owner">
-                <button className="text-sm font-medium text-teal-600 border border-teal-200 px-4 py-2 rounded-xl hover:bg-teal-50 transition-colors">
-                  Owner Demo
-                </button>
-              </Link>
+              <a href="/#signin" className="text-sm font-medium text-teal-600 border border-teal-200 px-4 py-2 rounded-xl hover:bg-teal-50 transition-colors">Owner Login</a>
               <Link href="/demo?role=admin">
                 <button className="text-sm font-medium bg-teal-600 text-white px-4 py-2 rounded-xl hover:bg-teal-700 transition-colors">
                   Admin Demo
@@ -112,11 +108,7 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
                   Booking Demo
                 </button>
               </Link>
-              <Link href="/demo?role=owner">
-                <button className="flex-1 text-sm font-medium border border-teal-200 text-teal-600 px-4 py-2.5 rounded-xl hover:bg-teal-50 transition-colors">
-                  Owner Demo
-                </button>
-              </Link>
+              <a href="/#signin" className="flex-1 text-sm font-medium border border-teal-200 text-teal-600 px-4 py-2.5 rounded-xl hover:bg-teal-50 transition-colors">Owner Login</a>
             </div>
           </div>
         )}
@@ -162,9 +154,16 @@ export default function WebsiteLayout({ children }: WebsiteLayoutProps) {
             <div>
               <h4 className="text-white font-semibold mb-4 text-sm">For Business</h4>
               <ul className="space-y-2">
-                {["Register Your Salon", "Become a Freelancer", "Owner Demo", "Pricing", "FAQ", "Help Center"].map((link) => (
-                  <li key={link}>
-                    <Link href={link==="FAQ"||link==="Help Center"?"/website/faq":link==="Pricing"?"/website/membership":link==="Owner Demo"?"/demo?role=owner":link==="Become a Freelancer"?"/website/freelancers":"/website/salons"} className="text-sm hover:text-teal-400">{link}</Link>
+                {[
+                  ["Register Your Salon", "/#register/Salon"],
+                  ["Become a Freelancer", "/#register/Professional"],
+                  ["Owner Login", "/#signin"],
+                  ["Pricing", "/website/membership"],
+                  ["FAQ", "/website/faq"],
+                  ["Help Center", "/website/faq"]
+                ].map(([label, href]) => (
+                  <li key={label}>
+                    <a href={href} className="text-sm hover:text-teal-400 transition-colors">{label}</a>
                   </li>
                 ))}
               </ul>

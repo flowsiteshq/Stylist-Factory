@@ -19,7 +19,10 @@
     Professional: {label:'Beauty professional', photo:'pro1', wallet:'pro'},
     Salon: {label:'Salon owner', photo:'pro3', wallet:'salon'},
     School: {label:'Beauty school', photo:'training', wallet:'school'},
-    Instructor: {label:'Instructor', photo:'teacher1', wallet:'pro'}
+    Instructor: {label:'Instructor', photo:'teacher1', wallet:'pro'},
+    Mentor: {label:'Mentor', photo:'teacher2', wallet:'pro'},
+    Apprentice: {label:'Student / apprentice', photo:'training', wallet:'pro'},
+    Seller: {label:'Seller', photo:'serum1', wallet:'pro'}
   };
   const pricing = Object.keys(tiers);
   const signup = {Basic:'Client',Professional:'Professional',Elite:'Salon'};
@@ -65,7 +68,11 @@
     const style=plan==='Professional'?'cta full':'pill full';
     if(!user)return a('Choose '+plan,'register/'+signup[plan],style);
     if(user.status!=='active')return a('Review pending','account','pill full');
-    if(!m)return plan==='Basic'?a('My account','account','pill full'):btn('Who can join?','eligible:'+plan,style);
+    if(!m){
+      if(plan==='Basic')return a('My account','account','pill full');
+      if(user.profiles?.some(p=>p.role===signup[plan]))return a('View my roles','account',style);
+      return a('Add '+(plan==='Elite'?'a salon':'a professional')+' role','account/add/'+signup[plan],style);
+    }
     if(m.plan===plan&&(plan==='Basic'||m.cycle===cycle)){
       return plan==='Basic'?a('My account','account','pill full'):btn('Preview next period','renew',style);
     }
@@ -88,9 +95,9 @@
   function membership(){
     checkout=null;
     const user=window.sfUser;
-    const info=!user?'Clients book for free. A professional account requires review before you can preview a paid plan.':
+    const info=!user?'Clients book for free. You can preview paid plans after your role is approved.':
       user.status!=='active'?'Your application is awaiting review. You can compare plans now and try billing after approval.':
-      user.role==='Client'?'Your client account includes Basic for free. Paid plans are for approved professional accounts.':
+      user.role==='Client'?'Your client profile includes Basic for free. Add or switch to an approved role to preview a paid plan.':
       'Compare plans and try the billing preview with test funds.';
     main.innerHTML='<section class="inner mem">'+heading('Membership','Choose your <em>membership.</em>',info)+
       '<div class="mem-plans-head spread wrap"><div class="mem-toggle row" role="group" aria-label="Billing period">'+
@@ -189,10 +196,6 @@
     if(!control||busy)return;
     const [action,value]=control.dataset.do.slice(4).split(':');
     if(action==='cycle'&&['monthly','annual'].includes(value)){cycle=value;membership();return}
-    if(action==='eligible'&&pricing.includes(value)){
-      openPanel(value,'<div class="stack"><p>'+tiers[value].who+'. To apply with a separate professional account, sign out of your client account first. Approval is required before trying a paid plan.</p>'+a('My account','account','cta')+'</div>');
-      return;
-    }
     if(action==='back'){navigate('membership');return}
     const m=activeMember();
     if(!m){checkout=null;return}
