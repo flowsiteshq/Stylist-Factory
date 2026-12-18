@@ -65,7 +65,7 @@
   const id=window.google.accounts.id;
   id.initialize({client_id:current.googleClientId,nonce:current.nonce,ux_mode:'popup',auto_select:false,callback:({credential})=>{if(el.isConnected)callback(credential)}});
   el.replaceChildren();
-  id.renderButton(el,{theme:'filled_black',size:'large',text:'continue_with',shape:'pill',width:Math.max(200,Math.min(400,Math.round(el.clientWidth)))});
+  id.renderButton(el,{type:'standard',theme:'filled_black',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:Math.max(200,Math.min(400,Math.floor(el.clientWidth)))});
   return true
  };
  window.account=function(){
