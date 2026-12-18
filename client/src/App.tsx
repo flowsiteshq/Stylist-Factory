@@ -6,7 +6,12 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 
 // Auth
-import Login from "./pages/Login";
+import { useEffect as useLoginEffect } from "react";
+
+function AccountLogin() {
+  useLoginEffect(() => { window.location.replace("/#signin"); }, []);
+  return <a href="/#signin">Sign in</a>;
+}
 
 // Owner App (Salon Owner Dashboard)
 import Appointments from "./pages/Appointments";
@@ -56,7 +61,7 @@ function Router() {
       <Route path="/" component={WebsiteHome} />
 
       {/* Auth */}
-      <Route path="/login" component={Login} />
+      <Route path="/login" component={AccountLogin} />
 
       {/* ── Owner App ── */}
       <Route path="/appointments" component={Appointments} />
