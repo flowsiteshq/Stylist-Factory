@@ -140,3 +140,10 @@
   .sfa-roles li{padding:16px 12px}
   .sfa-roles li b{font-size:1rem}
 }
+
+/* Google sizes the embedded sign-in control to at most 400px. */
+.sfa-content:has(.sfa-google){max-width:400px}
+.sfa-google,.sfa-google iframe{color-scheme:normal;background:transparent}
+.sfa-google{width:100%;max-width:400px}
+.sfa-google iframe{border:none}
+

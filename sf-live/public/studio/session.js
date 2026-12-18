@@ -14,10 +14,14 @@
   if(!res.ok)throw Error('The account service is unavailable.');
   return await res.json()
  }
- window.sfBegin=async()=>{
+ window.sfSession=async()=>{
   current=await getSession();
   window.sfUser=current.user;
   window.sfGoogleEnabled=!!current.googleClientId;
+  return current;
+ };
+ window.sfBegin=async()=>{
+  await window.sfSession();
   await fetchStudio();
  };
  window.sfAuthPost=async(operation,body)=>{
@@ -65,36 +69,13 @@
   const id=window.google.accounts.id;
   id.initialize({client_id:current.googleClientId,nonce:current.nonce,ux_mode:'popup',auto_select:false,callback:({credential})=>{if(el.isConnected)callback(credential)}});
   el.replaceChildren();
-  id.renderButton(el,{theme:'filled_black',size:'large',text:'continue_with',shape:'pill',width:Math.max(200,Math.min(400,Math.round(el.clientWidth)))});
+  id.renderButton(el,{type:'standard',theme:'filled_black',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:Math.max(200,Math.min(400,Math.floor(el.clientWidth)))});
   return true
  };
  window.account=function(){
   window.SFAuth.account();
-  if(!window.sfUser?.reviewer)return;
+  if(!window.sfUser?.adminRole)return;
   const box=document.querySelector('.sfa-top');
-  if(!box)return;
-  box.insertAdjacentHTML('beforeend',button('Review applications','review-apps','pill'))
+  if(box)box.insertAdjacentHTML('beforeend','<a class="pill" href="/admin">Admin dashboard</a>');
  };
- async function reviewApplications(){
-  if(!window.sfUser?.reviewer)return;
-  const r=await fetch('/api/reviews',{headers:headers()});
-  if(!r.ok)throw Error('Reviewer access is required.');
-  const {pending}=await r.json();
-  openPanel('Review applications','<div class="stack"><p>Approve only after checking the applicant’s credentials.</p>'+
-    (pending.map(u=>'<article class="sf-box stack"><b>'+esc(u.name)+' · '+esc(u.role)+'</b><p>'+esc(u.specialty)+' · '+esc(u.area)+'</p>'+button('Review approval','review-confirm:'+u.id)+'</article>').join('')||'<p>No applications pending.</p>')+'</div>');
- }
- document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-do]');if(!b||!window.sfUser?.reviewer)return;
-  const [action,id]=b.dataset.do.split(':');
-  try{
-   if(action==='review-apps')await reviewApplications();
-   if(action==='review-confirm'){
-    const n=b.closest('article')?.querySelector('b')?.textContent||'';
-    openPanel('Confirm review','<div class="stack"><p>Approve '+esc(n)+' after verifying their credentials?</p>'+button('Approve account','review-submit:'+id,'cta')+button('Back','review-apps')+'</div>');
-   }
-   if(action==='review-submit'){
-    b.disabled=true;await window.sfAuthPost('review',{id});await reviewApplications()
-   }
-  }catch(err){b.disabled=false;notify(err.message)}
- });
 })();

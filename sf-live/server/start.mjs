@@ -10,6 +10,7 @@ const {app,close}=createApp({
  origin,dbPath,legacyDir:process.env.SF_LEGACY_DIR,
  aliases:(process.env.SF_ALIAS_HOSTS||'').split(',').filter(Boolean),
  googleClientId:(process.env.GOOGLE_CLIENT_ID||'').trim(),
+ adminEmails:(process.env.SF_ADMIN_GOOGLE_EMAILS||'').split(',').map(x=>x.trim()).filter(Boolean),
  reviewers:(process.env.SF_ADMIN_GOOGLE_SUBS||'').split(',').map(x=>x.trim()).filter(Boolean)
 });
 const server=app.listen(port,live?'0.0.0.0':'127.0.0.1',()=>console.log('Stylist Factory ready on '+port));
