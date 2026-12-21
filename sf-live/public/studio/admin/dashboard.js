@@ -235,7 +235,7 @@ function events(items,compact=false){
  return `<ol class="timeline">${items.map(e=>{
   const [op,key]=e.action.split('_');
   const module={appointments:'appointment',rentals:'chair rental',products:'product',orders:'order',memberships:'membership',moderation:'moderation case',finance:'finance entry'}[key];
-  const title=module?`${op==='create'?'Added':'Updated'} ${module} <span class="muted">#${esc(e.target.slice(0,8))}</span>`:`${esc(done[e.action]||e.action)} <b>${esc(e.target)}</b>`;
+  const title=module?`${op==='create'?'Added':'Updated'} ${module} <span class="muted">#${esc(e.target.replace(/^#/, '').slice(0,8))}</span>`:`${esc(done[e.action]||e.action)} <b>${esc(e.target)}</b>`;
   return `<li><span class="dot ${esc(e.action)}">${icon(({approve:'check',reject:'close',grant:'team',revoke:'lock',suspend:'lock',reactivate:'active'})[e.action]||'edit')}</span><div><div>${title}</div><small>${esc([roleNames[e.role]||titles[e.role],stamp(e.createdAt)].filter(Boolean).join(' · '))}</small>
   ${compact?'':`<p>${esc(e.actor)}${e.reason?' · '+esc(e.reason):''}</p>`}</div></li>`
  }).join('')}</ol>`
