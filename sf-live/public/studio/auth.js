@@ -9,7 +9,7 @@
     Instructor: {label:'Instructor', title:'Explore teaching jobs', path:'instructors', image:'training', example:'Nail technology or cosmetology'},
     Mentor: {label:'Mentor', title:'Explore training', path:'instructors', image:'teacher1', example:'Salon leadership or color theory'},
     Apprentice: {label:'Student / apprentice', title:'Find an instructor', path:'instructors', image:'training', example:'Braiding or barbering'},
-    Seller: {label:'Seller', title:'Explore StyleCart', path:'shop', image:'serum1', example:'Hair care products or tools'}
+    Seller: {label:'Seller', title:'Explore STYLCART', path:'shop', image:'serum1', example:'Hair care products or tools'}
   };
   const pick = (k) => Object.hasOwn(types,k)?types[k]:types.Client;
   const profiles=user=>Array.isArray(user.profiles)&&user.profiles.length?user.profiles:[user];
@@ -272,7 +272,7 @@
     const label=user.provider==='both'?'Email and Google':user.provider==='google'?'Google':'Email';
     const fields=[['Current role',r.label],['Sign-in method',label],['Email',user.email],[specialtyLabel(user.role),user.specialty],['Location',user.area]];
     const shortcuts=[[r.path,r.title,r.image],['activity','My activity','makeup'],['network','StylNet','color'],
-      r.path==='shop'?['services','Explore services','braids']:['shop','StyleCart','serum1']];
+      r.path==='shop'?['services','Explore services','braids']:['shop','STYLCART','serum1']];
     current().innerHTML='<section class="inner sfa sfa-dash"><div class="spread wrap sfa-top"><div class="label">My account</div>'+signout+'</div>'+
       '<div class="sfa-info"><section><h1>'+safe(user.name)+'</h1><p class="sfa-status">'+safe(r.label)+' · '+statusLabel(user.status)+'</p>'+
       (restricted?'<p>This profile is unavailable. Contact Stylist Factory if you need help with this decision.</p>':pending?'<p>Your profile is saved. This role needs approval before activation.</p>':'')+
@@ -281,6 +281,7 @@
       '<section class="sfa-details"><h2>Account details</h2><dl>'+fields.filter(([,v])=>v).map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+safe(v)+'</dd></div>').join('')+'</dl>'+
       (user.code?'<div class="sfa-code"><label for="sf-referral">Referral code</label><input type="text" readonly id="sf-referral" value="'+safe(user.code)+'"><button data-sfa="copy" class="bare gold" type="button" aria-label="Copy referral code">Copy</button></div>':'')+
       (canLink(user)?'<button data-sfa="link-google" class="pill sfa-link-google" type="button">Connect Google</button>':'')+'</section></div>'+roleList(user)+
+      (user.status==='active'&&['Professional','Instructor','Mentor'].includes(user.role)?'<section><h2>Scheduler</h2><p>Practice setting hours, slot length and booking limits for sample professionals.</p><button class="pill" type="button" data-do="rules:0">Scheduling rules</button></section>':'')+
       '<section class="sfa-preview"><h2>Explore the preview</h2><p>Listings, bookings, messages and payments are simulated.</p><div class="sfa-links">'+shortcuts.map(([path,title,key])=>'<a href="#'+path+'" class="tile">'+photo(key)+'<b>'+title+'</b></a>').join('')+'</div></section></section>';
     wire(current().querySelector('.sfa'));
   }

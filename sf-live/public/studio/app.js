@@ -30,6 +30,7 @@ function amount(n){return '$'+Number(n).toFixed(2)}
 let toastId;
 function notify(t){$('#toast').textContent=t;clearTimeout(toastId);toastId=setTimeout(()=>$('#toast').textContent='',2300)}
 function openPanel(title,content,wide=false){
+ main.querySelectorAll(".sf-clip").forEach(video=>video.pause());
  panel.className=wide?'wide':'';
  panel.innerHTML='<div class="spread dhead"><h2 id="title">'+title+'</h2>'+choice('close','Close','close')+'</div><div class="db">'+content+'</div>';
  if(!panel.open)panel.showModal();
@@ -91,12 +92,12 @@ function home(){
  '<div class="rail">'+categories.map(([name,img],i)=>button(photo(img)+'<b>'+name+'</b>','category:'+i,'tile')).join('')+'</div></section>'+
  '<section class="block">'+head('On StylNet','The community','network','Explore feed')+'<div class="gridfeed">'+posts.slice(0,3).map(postTile).join('')+'</div></section>'+
  '<section class="block">'+head('Meet the instructors','Instructor Factory','instructors','View all')+educators()+'</section>'+
- '<section class="block">'+head('StyleCart','Shop the look','shop','Shop all')+products([0,1,2])+'</section></div>';
+ '<section class="block">'+head('STYLCART','Shop the look','shop','Shop all')+products([0,1,2])+'</section></div>';
  updatePlace();expandHome()
 }
 function updatePlace(){if($('#location'))$('#location').innerHTML=district==='All Houston'?'Houston<span class="state">, TX</span>':district}
 const areas=['All Houston','The Heights','Montrose','Midtown'];
-function place(){openPanel('Choose an area','<div class="stack"><p>Search Houston or pick a neighborhood.</p>'+areas.map((a,i)=>button(icon('pin')+a,'area:'+i,'pill'+(district===a?' active':''))).join('')+'</div>')}
+function place(){openPanel('Choose an area','<div class="stack"><p>Search Houston or pick a neighborhood.</p>'+button('Use my location','nearby','cta')+'<small id="nearby-status" role="status">Find the closest supported area. Your coordinates stay on this device.</small>'+areas.map((a,i)=>button(icon('pin')+a,'area:'+i,'pill'+(district===a?' active':''))).join('')+'</div>')}
 function heading(kicker,title,info){return '<div class="sub"><div class="label">'+kicker+'</div><h1>'+title+'</h1><p>'+info+'</p></div>'}
 function searchBox(label,value=''){return '<label class="search">'+icon('search')+'<input id="search" type="search" placeholder="'+label+'" aria-label="'+label+'" maxlength="80" value="'+esc(value)+'"></label>'}
 function select(id,opts,value,label){return '<div class="select"><select id="'+id+'" aria-label="'+label+'">'+opts.map(t=>'<option'+(t===value?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+icon('down')+'</div>'}
@@ -105,7 +106,7 @@ function filterBar(types,selected,key,icons=[]){return '<div class="filters" rol
 function look(){openPanel('Natural curls','<div class="stack">'+photo('hero','postpic','Defined natural curls')+'<p>Bring this look to a curl styling session or explore a product for defining curls at home.</p>'+button('Natural Curl Styling · $65','book:3','cta')+button(icon('bag')+'Shop curl cream','product:1')+'</div>')}
 
 function educators(){
- return '<div class="trio">'+teachers.map((t,i)=>'<article class="edu">'+button('<span class="frame">'+photo(t.photo)+'<span class="overlay caption">'+rate(t.rating)+'</span></span><span class="tilelabel">'+t.name+'</span><p>'+t.focus+'</p>','teacher:'+i,'full textleft')+'</article>').join('')+'</div>'
+ return '<div class="trio">'+teachers.map((t,i)=>'<article class="edu">'+button('<span class="frame">'+photo(t.photo)+'<span class="overlay caption">'+rate(t.rating)+'</span></span><span class="tilelabel">'+t.name+sampleSeal()+'</span><p>'+t.focus+' · Houston, TX</p>','teacher:'+i,'full textleft')+'</article>').join('')+'</div>'
 }
 function teacher(i,tab='Reviews'){
  const t=teachers[i];
@@ -113,7 +114,7 @@ function teacher(i,tab='Reviews'){
  const reviews=t.reviews.map((v,n)=>'<div class="mini line">'+rate(n===1&&i===1?'4.0':'5.0')+'<p>“'+v+'”</p><small>Sample student review</small></div>').join('');
  const chat='<small>Private preview · Test messages stay within this workspace.</small><div class="mini">'+(state.messages[i]||[]).map(m=>'<div class="bubble">'+esc(m)+'</div>').join('')+'</div><form class="mini" id="chat" data-id="'+i+'"><textarea class="field" rows="3" maxlength="500" name="message" required aria-label="Message" placeholder="Ask about a lesson or classroom visit"></textarea><button class="cta">Add message to demo</button></form>';
  const schedule=button('Post a substitute opening','school-post:'+i,'pill')+'<h3>Individual lesson</h3>'+scheduleForm('t'+i);
- openPanel('Instructor profile','<div class="stack"><div class="profile row">'+photo(t.photo,'portrait')+'<div><b>'+t.name+'</b><p>'+t.focus+'</p>'+rate(t.rating)+'</div></div><p>'+t.intro+'</p><nav class="tabs" aria-label="Instructor details">'+tabs+'</nav>'+(tab==='Reviews'?reviews:tab==='Chat'?chat:schedule)+'</div>');
+ openPanel('Instructor profile','<div class="stack"><div class="profile row">'+photo(t.photo,'portrait')+'<div><b>'+t.name+sampleSeal()+'</b><p>'+t.focus+' · Houston, TX</p>'+rate(t.rating)+'</div></div><p>'+t.intro+'</p><nav class="tabs" aria-label="Instructor details">'+tabs+'</nav>'+(tab==='Reviews'?reviews:tab==='Chat'?chat:schedule)+'</div>');
  if(tab==='Schedule')times();
  if(tab==='Chat'&&state.messages[i]?.length)$('textarea',panel).focus()
 }

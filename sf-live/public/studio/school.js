@@ -14,7 +14,7 @@ const schoolBoard = (() => {
   const jobById = id => state.jobs.find(j => j.id === id);
   const alertLog = () => state.school.alerts || [];
   const canView = (j,i) => j.teacher === i || (j.status === 'Open' && isEligible(j,i));
-  const profiles = ['Directory','School','Instructor'];
+  const profiles = ['Directory','Schools','Instructors'];
   let mode = 0, actor = 0, filter = 'All statuses', byDate = '', byTeacher = 'All instructors';
   let pending = false;
   const clockFormatter = new Intl.DateTimeFormat('en-US', {
@@ -137,24 +137,48 @@ const schoolBoard = (() => {
       '<div class="sf-school-top"><div class="mini">'+
       (admin ? '<h2>'+esc(schoolName())+'</h2><p>'+esc(place())+'</p>' :
         '<h2>Instructor inbox</h2><p>Open classes match the selected sample instructor’s license.</p>')+'</div>'+
-      '<div class="row wrap">'+button('Wallet · '+dollars(balance(who)),'school-wallet:'+who,'pill')+
+      '<div class="row wrap">'+(window.sfUser?button('Wallet · '+dollars(balance(who)),'school-wallet:'+who,'pill'):'')+
       (admin ? button(icon('plus')+'Post an opening','school-post','cta'):'')+'</div></div>'+
       (admin ? '' : '<div class="sf-faculty">'+teachers.map((teacher,i)=>{
         const count=state.jobs.filter(j=>status(j)==='Open'&&isEligible(j,i)&&!conflict(j,i)).length;
         return '<button type="button" aria-pressed="'+(actor===i)+'" data-do="school-inbox:'+i+'">'+photo(teacher.photo,'avatar')+
           '<span><b>'+esc(teacher.name)+'</b><small>'+qualified[i].map(n=>licenses[n]).join(', ')+' · '+count+' open</small></span></button>';
       }).join('')+'</div>')+
-      inbox(who)+'<div class="sf-school-top"><h3>'+(admin?'Class history':'Available classes & history')+'</h3>'+filters()+'</div>'+
+      (window.sfUser?inbox(who):'')+'<div class="sf-school-top"><h3>'+(admin?'Class history':'Available classes & history')+'</h3>'+filters()+'</div>'+
       '<div id="sf-job-list" aria-live="polite"></div>'+
       '<small>Practice workspace · Alerts stay in the app. Wallet amounts represent sample funds.</small></div>';
   }
+  // Only the current private practice workspace is available to this directory.
+  function campusList(){
+    const campuses=new Map();
+    const add=(name,location,job)=>{
+      const key=JSON.stringify([name,location]);
+      if(!campuses.has(key))campuses.set(key,{name,location,jobs:[]});
+      if(job)campuses.get(key).jobs.push(job);
+    };
+    add(schoolName(),place());
+    for(const j of state.jobs)if(status(j)==='Open')add(j.school,j.location,j);
+    return '<section class="stack sf-campus"><h2>Schools</h2><label class="mini">Search schools or openings<input class="field" type="search" id="sf-campus-query" placeholder="School, area or subject"></label>'+
+      [...campuses.values()].sort((a,b)=>b.jobs.length-a.jobs.length).map(({name,location,jobs})=>
+      '<details class="sf-box"><summary>'+esc(name)+' · '+esc(location)+' · '+jobs.length+' open</summary>'+
+      '<a class="gold" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(location)+'" target="_blank" rel="noopener noreferrer">View area on map</a>'+
+      jobs.map(j=>'<p>'+esc(j.course)+' · '+esc(when(j))+' · '+esc(j.license)+'</p>').join('')+
+      (jobs.length?button(window.sfUser?'View instructor inbox':'Sign in to accept',window.sfUser?'school-mode:2':'nav:signin','pill'):'<p>No open classes in this practice workspace.</p>')+
+      '</details>').join('')+'<p hidden id="sf-no-campus">No matching schools.</p></section>';
+  }
+  document.addEventListener('input',e=>{
+    if(e.target.id!=='sf-campus-query')return;
+    const cards=Array.from(main.querySelectorAll('.sf-campus details'));
+    cards.forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()));
+    $('#sf-no-campus').hidden=cards.some(card=>!card.hidden);
+  });
   function page() {
     main.innerHTML='<section class="inner sf-academy">'+
       heading('Stylist Instructor Factory',mode===0?'Learn from a <em>pro.</em>':mode===1?'Find a <em>substitute.</em>':'Teach a <em>class.</em>',
         mode===0?'Browse mentors, post an opening for a school or pick up a class as an instructor.':
-        mode===1?'Post a class and alert qualified instructors in Houston.':'Check your license matches and accept a shift that fits your schedule.')+
-      tabs()+(mode===0?'<div class="sectionlead">'+educators()+'</div><div class="sf-school-top sf-school-call"><div class="mini"><h3>Need classroom coverage?</h3><p>Post a date, subject and rate. Qualified substitutes can accept the job from their inbox.</p></div>'+
-        button(icon('cal')+'Post an opening','school-post','cta')+'</div>':board())+'</section>';
+        mode===1?'Post an opening and alert qualified instructors.':'Check your license matches and accept a shift that fits your schedule.')+
+      tabs()+(!window.sfUser?'<a class="pill" href="#membership">Create an account</a>':'')+(mode===0?'<div class="sectionlead">'+educators()+campusList()+'</div><div class="sf-school-top sf-school-call"><div class="mini"><h3>Need classroom coverage?</h3><p>Post a date, subject and rate. Qualified substitutes can accept the job from their inbox.</p></div>'+
+        button(icon('cal')+'Post an opening','school-post','cta')+'</div>':mode===1&&window.sfUser?.role!=='School'?campusList():board())+'</section>';
     if(mode!==0)renderJobs();
   }
   function switchView(next, person=actor) {
@@ -277,6 +301,11 @@ const schoolBoard = (() => {
   document.addEventListener('click',e=>{
     const el=e.target.closest('[data-do^="school-"]');if(!el || pending)return;
     const [key,a,b]=el.dataset.do.split(':');
+    if(['school-review','school-confirm'].includes(key)&&a==='accept'){
+      if(!window.sfUser)return navigate('signin');
+      if(window.sfUser.role!=='Instructor'||window.sfUser.status!=='active')
+        return openPanel('Instructor approval required','<p>Switch to an approved instructor profile to accept a practice class. A free account is sufficient.</p>'+button('My roles','nav:account','cta'));
+    }
     if(key==='school-mode')switchView(+a);
     else if(key==='school-inbox')switchView(2,+a);
     else if(key==='school-post')newOpening(Number(a));

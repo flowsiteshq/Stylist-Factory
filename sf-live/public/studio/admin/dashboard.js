@@ -12,7 +12,7 @@ const verbs={approve:'Approve',reject:'Decline',suspend:'Suspend',reactivate:'Re
 const done={approve:'Approved',reject:'Declined',suspend:'Suspended',reactivate:'Reactivated',reopen:'Reopened',grant:'Granted access to',revoke:'Revoked access for'};
 const routes={
  overview:['Overview','grid'],members:['Members','people'],approvals:['Approvals','review'],
- appointments:['Appointments','calendar'],rentals:['Chair rentals','chair'],store:['StyleCart','bag'],memberships:['Memberships','cards'],community:['StylNet','community'],finance:['Finance','finance'],
+ appointments:['Appointments','calendar'],rentals:['Chair rentals','chair'],store:['STYLCART','bag'],memberships:['Memberships','cards'],community:['StylNet','community'],finance:['Finance','finance'],
  team:['Staff access','team'],audit:['Activity log','activity'],settings:['Settings','settings']
 };
 const groups=[['Workspace',['overview','members','approvals']],['Operations',['appointments','rentals','store','memberships','community','finance']],['System',['team','audit','settings']]];
@@ -447,4 +447,3 @@ document.addEventListener('visibilitychange',async()=>{
  }
 });
 login().catch(()=>gate('<h1>Sign-in unavailable</h1><p>The account service did not respond. Please try again.</p><button class="btn" data-act="reload">Try again</button>'))
-
