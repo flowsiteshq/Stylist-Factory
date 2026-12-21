@@ -1,7 +1,7 @@
 'use strict';
 const state={},fresh=()=>({member:null,profiles:[],messages:{},cart:[0,0,0],orders:[],wishlist:[],likes:[],bookings:[],social:{},jobs:[],school:{},chairs:[],rentals:[],ledger:[],reviews:[],inbox:[],rules:{}});
 const funds={client:50000,pro:150000,salon:200000,school:300000,platform:0,escrow:0,store:0,teacher0:0,teacher1:0,teacher2:0,bank:0,stylist0:0,stylist1:0,stylist2:0,stylist3:0,stylist4:0};
-const titles={client:'Client',pro:'Professional',salon:'Salon owner',school:'School',platform:'Stylist Factory',store:'StyleCart',escrow:'Class holds',bank:'Simulated withdrawals',funds:'Test funding'};
+const titles={client:'Client',pro:'Professional',salon:'Salon owner',school:'School',platform:'Stylist Factory',store:'STYLCART',escrow:'Class holds',bank:'Simulated withdrawals',funds:'Test funding'};
 teachers.forEach((t,i)=>titles['teacher'+i]=t.name);
 people.forEach((t,i)=>titles['stylist'+i]=t[0]+' · '+t[1]);
 let revision=0,ready=false,saving=false,checkpoint;

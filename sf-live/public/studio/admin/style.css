@@ -403,3 +403,7 @@ dialog>.round{position:absolute;right:15px;top:17px;background:#ffffff09}
 @media(min-width:556px){.profiles .mobile-role{display:none}}
 @media(max-width:380px){.profile-head h2{font-size:25px} .page-head h1{font-size:29px}}
 
+
+nav a[aria-current]{color:#9bceff;background:#075fc029;box-shadow:inset 3px 0 #69b8ff}
+nav a[aria-current] svg,nav a:hover svg{color:#69b8ff}
+:focus-visible{outline:3px solid #69b8ff;outline-offset:3px}

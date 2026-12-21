@@ -1,24 +1,24 @@
 'use strict';
-const links={home:'Explore',services:'Services',about:'About Us',membership:'Membership',network:'StylNet',instructors:'Instructors',shop:'StyleCart',chairs:'Rent a chair',activity:'My activity',wallet:'Wallet',reviews:'Reviews',contact:'Contact',account:'Account',signin:'Sign in',register:'Sign up'};
+const links={home:'Explore',services:'Services',about:'About Us',membership:'Membership',network:'StylNet',instructors:'Instructors',shop:'STYLCART',chairs:'Rent a chair',activity:'My activity',wallet:'Wallet',reviews:'Reviews',contact:'Contact',account:'Account',signin:'Sign in',register:'Sign up'};
 function header(){
  const n=state.cart.reduce((a,b)=>a+b,0),member=window.sfUser;
  const nav=['services','about','membership','network','instructors','shop'];
- $('#bar').innerHTML='<div class="inner hd"><a class="brand" href="#home" aria-label="Stylist Factory home"><img alt="Stylist Factory" src="images/brand.jpg"></a><nav class="nav" aria-label="Main">'+nav.map(k=>'<a href="#'+k+'" '+(k===route?'aria-current="page"':'')+'>'+links[k]+'</a>').join('')+'</nav><div class="actions">'+button(icon('heart',state.likes.length>0),'saved','bare'+(state.likes.length?' saved':''),'Saved looks')+button(icon('bag')+(n?'<span class="count">'+n+'</span>':''),'bag','bare','Shopping bag, '+n+' items')+button(icon('user')+'<span>'+ (member?'Account':'Sign In')+'</span>',member?'nav:account':'nav:signin','pill',member?'Account':'Sign In')+button(icon('menu'),'menu','bare menubtn','Open navigation')+'</div></div>'
+ $('#bar').innerHTML='<div class="inner hd"><a class="brand" href="#home" aria-label="Stylist Factory home"><img alt="Stylist Factory" src="images/wordmark.webp"></a><nav class="nav" aria-label="Main">'+nav.map(k=>'<a href="#'+k+'" '+(k===route?'aria-current="page"':'')+'>'+links[k]+'</a>').join('')+'</nav><div class="actions">'+button(icon('heart',state.likes.length>0),'saved','bare'+(state.likes.length?' saved':''),'Saved')+button(icon('bag')+(n?'<span class="count">'+n+'</span>':''),'bag','bare','Shopping bag, '+n+' items')+button(icon('user')+'<span>'+ (member?'Account':'Sign In')+'</span>',member?'nav:account':'nav:signin','pill',member?'Account':'Sign In')+button(icon('menu'),'menu','bare menubtn','Open navigation')+'</div></div>'
 }
 function menu(){
- openPanel('Stylist Factory','<div class="mini"><div class="label">Stylist Factory</div><div class="sf-menu">'+Object.entries(links).filter(([k])=>!['signin','register'].includes(k)).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join('')+'</div>'+(window.sfUser?button('View account','nav:account','cta'):button('Sign up','join','cta'))+'</div>')
+ openPanel('Stylist Factory','<div class="mini"><div class="label">Stylist Factory</div><div class="sf-menu">'+Object.entries(links).filter(([k])=>!['signin','register'].includes(k)&&(window.sfUser||!['activity','wallet'].includes(k))).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join('')+'</div>'+(window.sfUser?button('View account','nav:account','cta'):button('Sign up','join','cta'))+'</div>')
 }
 function expandHome(){
  const top=$('.block'),more=document.createElement('section');more.className='sf-popular';
- const ranked=[3,1,0,2,8,4,5,6,7,9].map(i=>[i,state.bookings.filter(b=>b.serviceId===i&&b.status!=='Cancelled'&&b.provider.startsWith('s')).length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
- more.innerHTML='<div class="sf-hot"><b>Popular in Houston</b>'+ranked.map(([i])=>button(categories[i][0],'category:'+i,'pill')).join('')+'</div>'+
+ const ranked=[3,1,0,2,8,4,5,6,7,9].filter(i=>sfDirectory.serves(i,district)).map(i=>[i,state.bookings.filter(b=>b.serviceId===i&&b.status!=='Cancelled'&&b.provider.startsWith('s')).length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ more.innerHTML='<div class="sf-hot"><b>Popular in '+esc(district===areas[0]?'Houston':district)+'</b>'+ranked.map(([i])=>button(categories[i][0],'category:'+i,'pill')).join('')+'</div>'+
  '<div class="sf-join">'+photo('training')+'<div><div class="label">For professionals</div><h2>Make room for <em>your craft.</em></h2><p>Build a profile, find a chair for the day, or teach a class.</p><div class="row wrap"><a class="cta" href="#membership">Join the network</a><a class="pill" href="#chairs">Rent a chair</a></div></div></div>';top.after(more);
  const extras=document.createElement('section');extras.className='block';
  extras.innerHTML=head('Client reviews','Studio notes','reviews','All reviews')+reviewRows(3)+'<div class="sf-bottom row wrap"><a class="pill" href="#about">About Stylist Factory</a><a href="#contact" class="pill">Get in touch</a><a class="pill" href="#activity">My activity</a></div>';
  $('.sf-popular').parentElement.append(extras)
 }
 function about(){
- main.innerHTML='<section class="inner">'+heading('Houston, Texas','About <em>Stylist Factory.</em>','A beauty and barber agency connecting clients, independent professionals, salon owners and schools in Houston.')+'<div class="trio sf-space">'+[['Find your stylist','Explore local portfolios and compare services before choosing a time.','services','braids'],['Build your practice','Join the network, showcase your work and rent a salon chair.','membership','pro1'],['Cover a class','Post an opening or find teaching opportunities that match your specialty.','instructors','training']].map(([name,desc,path,img])=>'<a href="#'+path+'" class="edu"><div class="frame">'+photo(img)+'</div><b class="tilelabel">'+name+'</b><p>'+desc+'</p></a>').join('')+'</div><div class="sf-bottom row wrap"><a class="pill" href="#reviews">Reviews</a><a href="#contact" class="pill">Contact us</a></div></section>'
+ main.innerHTML='<section class="inner">'+heading('Beauty & Barber Agency','About <em>Stylist Factory.</em>','A beauty and barber agency connecting clients, independent professionals, salon owners and schools.')+'<div class="trio sf-space">'+[['Find your stylist','Explore local portfolios and compare services before choosing a time.','services','braids'],['Build your practice','Join the network, showcase your work and rent a salon chair.','membership','pro1'],['Cover a class','Post an opening or find teaching opportunities that match your specialty.','instructors','training']].map(([name,desc,path,img])=>'<a href="#'+path+'" class="edu"><div class="frame">'+photo(img)+'</div><b class="tilelabel">'+name+'</b><p>'+desc+'</p></a>').join('')+'</div><div class="sf-bottom row wrap"><a class="pill" href="#reviews">Reviews</a><a href="#contact" class="pill">Contact us</a></div><div class="sf-story stack"><h2>Empowering beauty professionals at every stage</h2><p>Build your clientele, rent a chair by the day, or find a mentor for your first apprenticeship. Experienced professionals can share their craft through classes and instructor openings.</p><h2>A seamless path to success</h2><p>Set your rates and plan your week around the clients, classes and locations that suit you. Explore scheduling and wallet tools in the practice workspace.</p><h2>A community built for beauty professionals</h2><p>Find a school, connect with salon owners and discover stylists and barbers on StylNet. Share a look that inspires you or find someone to teach you a new technique.</p></div></section>'
 }
 function reviewRows(n){
  const entries=[...state.reviews,...[['Maya','My braids felt light from the very first day.','Gia'],['Jordan','The fade blended right into my curls.','Devin'],['Avery','I finally know how to get the same definition at home.','Tess']].map(([who,body,by])=>({who,body,by,score:5}))];
@@ -33,9 +33,11 @@ function render(){
  const [key,sub]=location.hash.slice(1).split('/');
  if(key==='main'){main.focus();return}
  route=Object.hasOwn(links,key)?key:'home';
+ if(!window.sfUser&&['activity','wallet'].includes(route))route='signin';
  header();({home,services,network,instructors,shop,chairs,account:window.account,signin:window.SFAuth.signin,register:window.SFAuth.register,membership,wallet,activity,about,reviews,contact})[route]();
  if(route==='network'&&sub&&/^\d+$/.test(sub))post(Number(sub));
  if(route==='services'&&sub&&/^\d$/.test(sub)&&people[+sub])showPro(+sub);
+ signatureNavigation();
  document.title='Stylist Factory | '+links[route];window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',render);
@@ -49,11 +51,12 @@ document.addEventListener('click',async e=>{
  case 'nav':navigate(key);break;
  case 'menu':menu();break;
  case 'join':navigate('register');break;
- case 'category':district='All Houston';serviceFeed(i);break;
+ case 'category':serviceFeed(i);break;
  case 'review':reviewForm();break;
  case 'close':panel.close();break;
  case 'place':place();break;
- case 'area':district=areas[i];panel.close();updatePlace();break;
+ case 'area':chooseDistrict(areas[i]);break;
+ case 'nearby':locateDistrict(el);break;
  case 'look':look();break;
  case 'next':case 'prev':{
  const rail=$('.rail'),forward=act==='next',end=rail.scrollWidth-rail.clientWidth;

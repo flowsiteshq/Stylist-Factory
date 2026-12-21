@@ -25,4 +25,5 @@ const glyphs={
   settings:'M3 7h6M14 7h7M3 17h10m5 0h3M9 7a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0M13 17a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0',
 };
 export const icon=name=>'<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+(glyphs[name]||glyphs.grid)+'"/></svg>';
-export const brand='<span class="brand"><svg viewBox="0 0 52 56" width="44" height="48" aria-hidden="true"><path d="M26 1 51 28 26 55 1 28Z" stroke="currentColor" fill="none" stroke-width="1.3"/><path d="M25 16v7h-1c-.5-4-2-6-5-6-2 0-4 1-4 4 0 6 12 5 12 13 0 4-3 7-8 7-3 0-5-2-6-1h-1v-7h1q1.5 6.5 6 6.5c3 0 5-2 5-4.5 0-6-12-5-12-13 0-4 3-7 7-7q3 0 5 1zm1 0h15l.4 6h-1.2c-1-4-2-4.5-5-4.5h-3v10h2q4 0 4-4h1v10h-1q0-4.5-4-4.5h-2v8q0 2 4 2v1H26v-1q3 0 3-2V19q0-2-3-2z" fill="currentColor"/></svg><span>Stylist Factory<small>Administration</small></span></span>';
+export const brand='<span class="brand"><img width="44" height="44" src="/images/blue.webp" alt="" style="border-radius:50%"><span>Stylist Factory<small>Administration</small></span></span>';
+

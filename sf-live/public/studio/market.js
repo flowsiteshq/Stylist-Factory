@@ -1,5 +1,5 @@
 'use strict';
-// StyleCart runs on the same private demo ledger as appointments and rentals.
+// STYLCART runs on the same private demo ledger as appointments and rentals.
 (() => {
   const catalog = [
     { rating: 4.9, stock: 8, tags: 'haircare oil treatment', newest: 2 },
@@ -20,7 +20,7 @@
   const stock = i=>Math.max(0,catalog[i].stock-state.orders.reduce((sold,o)=>sold+(o.lines?.find(l=>l.item===i)?.qty||0),0));
   const available = i=>Math.max(0,stock(i)-state.cart[i]);
   const wish = i=>state.wishlist.includes(i);
-  const wishButton=(i,large=false)=>button(icon('heart',wish(i))+(large?(wish(i)?'In wishlist':'Save to wishlist'):''),
+  const wishButton=(i,large=false)=>!window.sfUser?'':button(icon('heart',wish(i))+(large?(wish(i)?'In wishlist':'Save to wishlist'):''),
     'market-wish:'+i,(large?'bare':'round mk-heart')+(wish(i)?' saved':''),(wish(i)?'Remove from wishlist, ':'Add to wishlist, ')+items[i][0]);
   function products(ids){
     return '<div class="trio products">'+ids.map(i=>{
@@ -34,9 +34,9 @@
     }).join('')+'</div>';
   }
   function shop(){
-    main.innerHTML='<div class="inner mk-shop">'+heading('The beauty shop','Style<em>Cart</em>','Shop hair care and barber tools. Try pickup or delivery with a demo wallet.')+
+    main.innerHTML='<div class="inner mk-shop">'+heading('The beauty shop','STYL<em>CART</em>','Your Style. Your Essentials. Your Marketplace.')+
       '<div class="list-tools">'+searchBox('Search products',term)+select('sort',sorts,sort,'Sort products')+
-      button(icon('bag')+'My orders','market-orders','bare gold')+'</div>'+
+      (window.sfUser?button(icon('bag')+'My orders','market-orders','bare gold'):'')+'</div>'+
       '<div class="spread wrap mk-options"><div id="productTypes"></div>'+
       '<details class="mk-filters"><summary>Filters <span id="mkCount"></span>'+icon('down')+'</summary><div class="mini">'+
       select('mkPrice',priceBands,priceBands[priceBand],'Price range')+select('mkRating',ratingBands,ratingBands[ratingBand],'Minimum rating')+
@@ -47,7 +47,7 @@
   }
   function shopResults(){
     if(!$('#productTypes'))return;
-    $('#productTypes').innerHTML=filterBar(['All','Hair care','Barbering','Wishlist'],shopType,'shopFilter');
+    $('#productTypes').innerHTML=filterBar(['All','Hair care','Barbering',...(window.sfUser?['Wishlist']:[])],shopType,'shopFilter');
     const filters=Number(!!priceBand)+Number(!!ratingBand)+Number(inStock);
     $('#mkCount').textContent=filters?'('+filters+')':'';
     const ids=items.map((_,i)=>i).filter(i=>{
@@ -83,7 +83,7 @@
     if(!items[i])return;
     focusItem=i;quantity=1;view=0;
     const [name,,price,cat,desc,size]=items[i], left=available(i);
-    openPanel('StyleCart','<div class="buygrid mk-detail"><div class="mini"><div class="gallery"></div><div class="thumbs"></div></div>'+
+    openPanel('STYLCART','<div class="buygrid mk-detail"><div class="mini"><div class="gallery"></div><div class="thumbs"></div></div>'+
       '<div class="stack"><div class="spread wrap"><div class="label">'+esc(cat)+'</div>'+rate(catalog[i].rating)+'</div>'+
       '<h3>'+esc(name)+'</h3><span class="price detail">'+amount(price)+'</span><p>'+esc(desc)+'</p>'+
       '<small>'+esc(size)+' · '+stock(i)+' in stock'+(state.cart[i]?' · '+state.cart[i]+' in bag':'')+'</small>'+
@@ -112,7 +112,7 @@
       '<div class="spread detail"><b>Subtotal</b><b>'+money(subtotalCents)+'</b></div>'+
       '<small>Choose pickup or shipping at checkout. All funds and orders are simulated.</small>'+
       (valid?button('Review checkout','market-checkout','cta'):'')+
-      button('Continue shopping','nav:shop','bare')+'</div>':empty('Your bag is empty.','Explore StyleCart','nav:shop'));
+      button('Continue shopping','nav:shop','bare')+'</div>':empty('Your bag is empty.','Explore STYLCART','nav:shop'));
   }
   const totals=o=>'<div class="mini"><div class="spread"><span>Subtotal</span><span>'+money(o.subtotalCents)+'</span></div>'+
     '<div class="spread"><span>'+methods[o.method].name+'</span><span>'+(o.shippingCents?money(o.shippingCents):'Free')+'</span></div>'+
@@ -149,7 +149,7 @@
       return '<div class="mini line mk-history"><div class="spread wrap"><b>'+esc(o.id||'Sample order')+'</b>'+
         '<span class="gold">'+esc(current)+'</span></div><p>'+esc(o.label)+'</p><div class="spread wrap"><small>'+esc(o.date)+' · '+amount(o.total)+'</small>'+
         (method&&o.events?button('Track order','market-track:'+esc(o.id),'bare gold'):'')+'</div></div>';
-    }).join('')||empty('Orders and their progress will appear here.','Explore StyleCart','nav:shop');
+    }).join('')||empty('Orders and their progress will appear here.','Explore STYLCART','nav:shop');
   }
   function receipt(id,justPaid=false){
     const o=state.orders.find(v=>v.id===id);if(!o)return;
@@ -186,6 +186,7 @@
   document.addEventListener('click',async e=>{
     const el=e.target.closest('[data-do]');if(!el||busy)return;
     const [act,key,step]=el.dataset.do.split(':'),i=Number(key);
+    if(!window.sfUser && ['market-wish','market-orders','market-checkout','market-wallet','market-track','market-advance','order'].includes(act))return navigate('signin');
     switch(act){
       case 'shopFilter':shopType=key;shopResults();return;
       case 'resetShop':shopType='All';sort='Featured';term='';inStock=false;priceBand=ratingBand=0;shop();return;

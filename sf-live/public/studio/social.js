@@ -51,7 +51,10 @@
     const tile=button((img?photo(img):'<q>'+esc(body)+'</q>')+(badge?'<span class="overlay caption">'+badge+'</span>':'')+
       '<span class="by">'+tagAvatar(author,pro)+'<span class="sn-by">'+esc(name)+'</span>'+tag+'</span>',
       'post:'+i,'shot sn-tile '+size+(kind==='Notes'?' note':''),kind+' by '+name+'. '+String(body).slice(0,110));
-    return tile;
+    const liked=reactions(i).some(h=>h.from===who().id);
+    const preview=p[6]?'<video class="sf-clip" muted loop playsinline preload="none" aria-hidden="true" poster="images/'+img+'.webp" src="images/'+p[6]+'.mp4"></video>':'';
+    return '<div class="shot sf-cell '+size+'">'+(preview?tile.replace('<img',preview+'<img'):tile)+
+      pressed(liked?'Unlike':'Like','sn-heart:'+i,liked,icon('heart',liked),'sf-heart')+'</div>';
   }
 
   function drawFeed(){
@@ -70,6 +73,7 @@
     if(studio==='Most discussed')ids.sort((a,b)=>replies(b).length-replies(a).length);
     host.innerHTML=ids.length?'<div class="gridfeed '+(feed==='All'?'all':'filtered')+'">'+ids.map(id=>postTile(get(id),id)).join('')+'</div>':
       empty(studio==='Following'?'Follow a stylist on a post to see their work here.':studio==='My posts'?'This profile has no posts in this view.':'There are no posts for these filters.','Show all posts','sn-reset');
+    observePreviews();
   }
   function network(){
     main.innerHTML='<section class="inner sn-feed"><div class="spread wrap sn-lead">'+
@@ -119,7 +123,9 @@
   }
   function saved(){
     const entries=state.likes.filter(i=>get(i));
-    openPanel('Saved looks','<div class="stack">'+(entries.length?entries.map(i=>{
+    const hearts=model().hearts.filter(h=>h.from===who().id&&get(h.post)).map(h=>button(esc(get(h.post)[3]),'post:'+h.post,'bare textleft')).join('');
+    const products=window.sfUser?'<h3>Products</h3>'+(state.wishlist.filter(i=>items[i]).map(i=>button(esc(items[i][0]),'product:'+i,'bare textleft')).join('')||'<p>No products saved yet.</p>'):'';
+    openPanel('Saved','<div class="stack"><h3>Liked posts</h3>'+(hearts||'<p>Tap a heart to like a post.</p>')+products+'<h3>Saved posts</h3>'+(entries.length?entries.map(i=>{
       const p=get(i);
       return '<div class="spread">'+button(photo(p[1]||people[p[2]][3],'portrait')+'<span class="mini sn-summary"><b>'+esc(caption(p))+'</b><span>'+esc(p[3])+'</span></span>','post:'+i,'textleft row')+
         button(bookmark(true),'sn-unsave:'+i,'round gold','Unsave look by '+caption(p))+'</div>';
@@ -239,7 +245,18 @@
         mutate(()=>{
           if(reactions(id).some(h=>h.from===author.id))d.hearts=d.hearts.filter(h=>h.post!==id||h.from!==author.id);
           else d.hearts.push({post:id,from:author.id});
-        },()=>refresh(id));break;
+        },()=>{
+          if(el.classList.contains('sf-heart')){
+            const active=reactions(id).some(h=>h.from===author.id);
+            el.setAttribute('aria-pressed',String(active));
+            el.title=active?'Unlike':'Like';
+            el.setAttribute('aria-label',el.title);
+            el.innerHTML=icon('heart',active);
+          }else{
+            refresh(id);
+            if(route==='home')home();
+          }
+        });break;
       case 'sn-remove':
         mutate(()=>{d.comments=d.comments.filter(c=>c.post!==id||c.id!==extra||c.from!==author.id)},()=>refresh(id));break;
       case 'sn-delete':
@@ -255,5 +272,5 @@
         },()=>{panel.close();drawFeed()});break;
     }
   });
-  Object.assign(window,{network,postTile,post,saved});
+  Object.assign(window,{setFeedArea:value=>{if(byArea.includes(value))area=value},network,postTile,post,saved});
 })();

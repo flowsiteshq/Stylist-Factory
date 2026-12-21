@@ -254,7 +254,8 @@ const sfDirectory = (() => {
       if(pin)pin.classList.toggle('lit',ev==='focusin'||ev==='pointerover')
     });
   }
-  return {renderPage,renderResults,feed,show,canOffer}
+  const serves=(service,area)=>offered.some((ids,i)=>ids.includes(service)&&(area===areas[0]||people[i][2]===area));
+  return {renderPage,renderResults,feed,show,canOffer,serves}
 })();
 function services(){sfDirectory.renderPage()}
 function serviceResults(){sfDirectory.renderResults()}
