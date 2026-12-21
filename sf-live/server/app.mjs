@@ -1,5 +1,6 @@
 import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {mkdirSync,existsSync,readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import express from 'express';
@@ -7,6 +8,18 @@ import helmet from 'helmet';
 import {initAccounts,fail} from './accounts.mjs';
 import {newSQL,writeSQL,readSQL,validateChange,decode} from './workspace.mjs';
 const root=fileURLToPath(new URL('../public/studio/',import.meta.url));
+// Browsers may keep the previous release's JS/CSS for hours. Compute the URLs
+// once per process so a fresh HTML request always loads the matching files.
+function pageHTML(file){
+ return readFileSync(resolve(root,file),'utf8').replace(
+  /\b(src|href)="(\/?[\w./-]+\.(?:js|css))"/g,(_,attr,url)=>{
+   const asset=readFileSync(resolve(root,url.replace(/^\//,'')));
+   const version=createHash('sha256').update(asset).digest('hex').slice(0,16);
+   return attr+'="'+url+'?v='+version+'"';
+  }
+ );
+}
+const storefront=pageHTML('studio.html'),staff=pageHTML('admin/index.html');
 const cleanError=(res,status,error)=>res.status(status).json({error});
 export function createApp(options) {
  const {dbPath,origin,legacyDir,aliases=[]}=options;
@@ -71,15 +84,28 @@ export function createApp(options) {
  app.use('/api',(_req,res)=>cleanError(res,404,'Unknown endpoint.'));
  const redirects={login:'signin',signin:'signin',register:'register',signup:'register',account:'account',profile:'account',services:'services',appointments:'activity',calendar:'activity',membership:'membership',shop:'shop',network:'network',instructors:'instructors',chairs:'chairs','user/account':'account','user/home':'home','user/booking':'services','user/appointments':'activity','user/cart':'shop','user/services':'services','website/login':'signin','website/register':'register',studio:'home',dashboard:'account'};
  for(const [path,page] of Object.entries(redirects))app.get('/'+path,(_req,res)=>res.redirect('/#'+page));
- const staffPage=(_req,res)=>res.set({'Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow'}).sendFile(resolve(root,'admin/index.html'));
+ // Resolve public bookmarks before the legacy owner's static fallback.
+ const publicPages={
+  home:'home','index.html':'home',website:'home','website/index.html':'home',
+  'website/home':'home','website/services':'services','website/salons':'services',
+  'website/freelancers':'services','website/about':'about','website/contact':'contact',
+  'website/membership':'membership','website/shop':'shop'
+ };
+ for(const [path,page] of Object.entries(publicPages)){
+  app.get('/'+path,(req,res)=>{
+   const query=new URL(req.originalUrl,origin).search;
+   res.set('Cache-Control','no-store').redirect('/'+query+'#'+page);
+  });
+ }
+ const staffPage=(_req,res)=>res.set({'Cache-Control':'no-store, private','X-Robots-Tag':'noindex, nofollow'}).type('html').send(staff);
  app.get(['/admin','/admin/index.html'],staffPage);
  app.get('/admin/:area([a-zA-Z-]+)',(req,res)=>res.redirect('/admin#'+req.params.area.toLowerCase()));
  app.get('/admin/*/*',(_req,res)=>res.redirect('/admin'));
- app.get(['/', '/studio.html'],(_req,res)=>res.set('Cache-Control','no-cache').sendFile(resolve(root,'studio.html')));
+ app.get(['/', '/studio.html'],(_req,res)=>res.set('Cache-Control','no-cache').type('html').send(storefront));
  app.use(express.static(root,{index:false,maxAge:0,dotfiles:'ignore'}));
  if(legacyDir&&existsSync(resolve(legacyDir,'index.html'))){
   app.use(express.static(legacyDir,{index:false,maxAge:0,dotfiles:'ignore'}));
-  app.get(['/website','/website/*','/demo'],(_req,res)=>res.sendFile(resolve(legacyDir,'index.html')));
+  app.get(['/website/*','/demo'],(_req,res)=>res.sendFile(resolve(legacyDir,'index.html')));
  }
  app.get('*',(req,res)=>req.path.includes('.')?res.sendStatus(404):res.redirect('/#account'));
  app.use((err,_req,res,_next)=>{
