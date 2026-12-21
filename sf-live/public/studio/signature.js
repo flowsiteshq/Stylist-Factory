@@ -10,7 +10,7 @@ function signatureNavigation(){
    const active=route===key||(key==='account'&&['signin','register'].includes(route));
    return '<a href="#'+key+'" '+(active?'aria-current="page"':'')+'>'+content+'</a>';
  }).join('');
- if(route!=='home')main.insertAdjacentHTML('beforeend','<div class="inner sf-return">'+button('← Back','sf-back','pill')+'</div>');
+ if(route!=='home')main.insertAdjacentHTML('beforeend','<div class="inner sf-return">'+button(icon('left')+'Back','sf-back','pill')+'</div>');
  observePreviews();
 }
 let previousSection='';
@@ -25,7 +25,7 @@ function chooseDistrict(value){
  district=value;
  window.setFeedArea(value);
  panel.close();
- if(route==='home')home();else updatePlace();
+ if(route==='home'){const q=$('#find input').value;home();$('#find input').value=q}else updatePlace();
 }
 function locateDistrict(el){
  const status=$('#nearby-status');

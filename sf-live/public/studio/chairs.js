@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const kinds = ['Styling station', 'Barber chair', 'Nail desk'];
-  const images = ['training', 'trimmer3', 'nails'];
+  const images = ['sf-salon', 'sf-studio', 'sf-mani'];
   const zones = ['Montrose', 'The Heights', 'Midtown', 'Downtown', 'River Oaks', 'Uptown'];
   const samples = [
     {id:'luxe', salon:'Luxe Studio', seat:'Window station', zone:zones[0], kind:0, rate:2000, deposit:100, start:9, end:17, deal:true, terms:'Shampoo bowl and mirror included. Bring your own tools and products.', access:'Check in with the front desk for your station key.'},
@@ -46,13 +46,13 @@
     const owner=mode==='owner', wallet=owner?'salon':'pro';
     main.innerHTML=`<div class="inner chair-hub">
       ${heading('Houston · Chair rentals',owner?'Manage your <em>stations.</em>':'Find your <em>chair.</em>',owner?'List a chair, set the terms and see who’s booked.':'Choose a salon, pick your hours and reserve your workspace.')}
-      <div class="spread wrap chair-bar">
+      <div class="spread wrap chair-bar" ${window.sfUser?'':'hidden'}>
         <div class="tabs" role="group" aria-label="Chair rentals">
           ${[['browse','Rent a chair'],['history','My rentals'],['owner','Salon owner']].map(([key,label])=>action(label,key,'tab'+(key===mode?' active':''))).join('')}
         </div>
         ${action((owner?'Salon':'Pro')+' wallet · '+cash(balance(wallet)),'wallet:'+wallet)}
       </div>
-      <p class="small chair-note">Preview both sides of a rental with sample funds. ${!state.member||state.member.plan==='Basic'?'Professional and Elite members can rent chairs. <a href="#membership">View plans</a>':''}</p>
+      <p class="small chair-note">These sample rentals use practice funds. ${!state.member||state.member.plan==='Basic'?'Professional and Elite members can rent chairs. <a href="#membership">View plans</a>':''}</p>
       <div id="chair-content"></div>
     </div>`;
     if(mode==='browse') browse();
@@ -343,3 +343,4 @@
     }
   });
 })();
+

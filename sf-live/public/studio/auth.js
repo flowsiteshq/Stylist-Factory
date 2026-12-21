@@ -165,7 +165,7 @@
     const intro=login?'Sign in to manage your profile and revisit your saved looks.':'Choose your first role. You can add more roles later with the same sign-in.';
     const google=onboard?'<div class="sfa-google-user"><span>Google account</span><strong>'+safe(data.email)+'</strong></div>':
       '<div class="sfa-google"></div><div class="sfa-or"><span>or use email</span></div>';
-    current().innerHTML='<section class="sfa sfa-entry inner"><div class="sfa-art">'+photo(login?'color':'braids')+'</div>'+
+    current().innerHTML='<section class="sfa sfa-entry inner"><div class="sfa-art">'+photo(login?'sf-silk':'sf-liner')+'</div>'+
       '<div class="sfa-content"><div class="label">Stylist Factory</div><h1 tabindex="-1">'+title+'</h1><p>'+intro+'</p>'+google+
       '<form method="post" class="sfa-form">'+(onboard?'':mail()+secret(!login))+(login?'':profileFields(data))+
       alert+'<button type="submit" class="cta full">'+(login?'Sign in':'Create account')+'</button></form>'+

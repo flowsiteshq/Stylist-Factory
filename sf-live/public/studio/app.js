@@ -82,23 +82,14 @@ let route='home',feed='All',query='',district='All Houston',shopType='All',sort=
 function head(title,label,dest,link,more=''){
  return '<div class="spread sectionhead"><div>'+(label?'<div class="label">'+label+'</div>':'')+'<h2>'+title+'</h2></div><div class="end"><a class="under" href="#'+dest+'">'+link+'</a>'+more+'</div></div>'
 }
-function home(){
- main.innerHTML='<div class="hero"><img fetchpriority="high" src="images/hero.webp" alt="Natural curls lit with warm golden light"><div class="inner"><div class="label">Beauty &amp; Barber Agency</div><h1>Find your<br><em>signature style.</em></h1><p>Book local stylists, barbers, and beauty specialists.</p>'+
- '<form class="find glass" id="find" role="search">'+icon('search')+'<input type="search" aria-label="Search services or stylists" placeholder="Service or stylist" name="q" maxlength="80" autocomplete="off">'+
- button(icon('pin')+'<span id="location">Houston<span class="state">, TX</span></span>','place','place row','Choose Houston area')+
- '<button class="cta" aria-label="Search"><span>Search</span><svg class="mobile-search" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="'+paths.search+'"/></svg></button></form></div>'+
- button(icon('spark')+'<span>Get the look</span>','look','look glass row','Get the natural curls look')+'</div>'+
- '<div class="inner"><section class="block">'+head('Top Services','','services','View all',choice('prev','Previous services','prev')+choice('next','Next services','next'))+
- '<div class="rail">'+categories.map(([name,img],i)=>button(photo(img)+'<b>'+name+'</b>','category:'+i,'tile')).join('')+'</div></section>'+
- '<section class="block">'+head('On StylNet','The community','network','Explore feed')+'<div class="gridfeed">'+posts.slice(0,3).map(postTile).join('')+'</div></section>'+
- '<section class="block">'+head('Meet the instructors','Instructor Factory','instructors','View all')+educators()+'</section>'+
- '<section class="block">'+head('STYLCART','Shop the look','shop','Shop all')+products([0,1,2])+'</section></div>';
- updatePlace();expandHome()
-}
+function home(){frontPage()}
 function updatePlace(){if($('#location'))$('#location').innerHTML=district==='All Houston'?'Houston<span class="state">, TX</span>':district}
 const areas=['All Houston','The Heights','Montrose','Midtown'];
 function place(){openPanel('Choose an area','<div class="stack"><p>Search Houston or pick a neighborhood.</p>'+button('Use my location','nearby','cta')+'<small id="nearby-status" role="status">Find the closest supported area. Your coordinates stay on this device.</small>'+areas.map((a,i)=>button(icon('pin')+a,'area:'+i,'pill'+(district===a?' active':''))).join('')+'</div>')}
-function heading(kicker,title,info){return '<div class="sub"><div class="label">'+kicker+'</div><h1>'+title+'</h1><p>'+info+'</p></div>'}
+function heading(kicker,title,info){
+ const art={chairs:'sf-salon',instructors:'sf-learn',membership:'sf-barber',about:'sf-silk',reviews:'sf-liner',contact:'sf-salon'}[route];
+ if(art)return '<div class="banner">'+photo(art)+'<div><div class="label">'+kicker+'</div><h1>'+title+'</h1><p>'+info+'</p></div></div>';
+ return '<div class="sub"><div class="label">'+kicker+'</div><h1>'+title+'</h1><p>'+info+'</p></div>'}
 function searchBox(label,value=''){return '<label class="search">'+icon('search')+'<input id="search" type="search" placeholder="'+label+'" aria-label="'+label+'" maxlength="80" value="'+esc(value)+'"></label>'}
 function select(id,opts,value,label){return '<div class="select"><select id="'+id+'" aria-label="'+label+'">'+opts.map(t=>'<option'+(t===value?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+icon('down')+'</div>'}
 function matches(hay,needle){return needle.trim().toLowerCase().split(/\s+/).every(w=>hay.toLowerCase().includes(w))}

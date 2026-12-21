@@ -3,15 +3,15 @@
   'use strict';
   const tiers = {
     Basic: {
-      monthly: 0, annual: 0, art: 'braids', who: 'For clients and new artists',
+      monthly: 0, annual: 0, art: 'sf-liner', who: 'For clients and new artists',
       features: ['Book appointments', 'Save looks on StylNet', 'Track your visits and orders']
     },
     Professional: {
-      monthly: 2999, annual: 32391, art: 'pro1', who: 'For independent stylists and barbers',
+      monthly: 2999, annual: 32391, art: 'sf-salon', who: 'For independent stylists and barbers',
       features: ['Everything in Basic', 'Show your work on StylNet', 'Book a salon chair or booth']
     },
     Elite: {
-      monthly: 9999, annual: 107989, art: 'training', who: 'For salons, educators and schools',
+      monthly: 9999, annual: 107989, art: 'sf-learn', who: 'For salons, educators and schools',
       features: ['Everything in Professional', 'List salon space for rent', 'Find substitute instructors']
     }
   };
@@ -216,3 +216,4 @@
   });
   window.membership=membership;
 })();
+

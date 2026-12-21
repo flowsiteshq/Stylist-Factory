@@ -22,10 +22,13 @@
   const wish = i=>state.wishlist.includes(i);
   const wishButton=(i,large=false)=>!window.sfUser?'':button(icon('heart',wish(i))+(large?(wish(i)?'In wishlist':'Save to wishlist'):''),
     'market-wish:'+i,(large?'bare':'round mk-heart')+(wish(i)?' saved':''),(wish(i)?'Remove from wishlist, ':'Add to wishlist, ')+items[i][0]);
+  function productStill(i,cls=''){
+    return '<span class="packshot pack-'+i+' '+cls+'">'+photo('sf-trio','',items[i][0])+'</span>';
+  }
   function products(ids){
     return '<div class="trio products">'+ids.map(i=>{
       const [name,img,price,cat]=items[i];
-      const pic='<span class="frame">'+photo(img+'1','zoom')+(i===0?'<span class="caption mk-3d">'+icon('cube')+'3D</span>':'')+'</span>';
+      const pic='<span class="frame">'+productStill(i)+(i===0?'<span class="caption mk-3d">'+icon('cube')+'3D</span>':'')+'</span>';
       return '<article class="item mk-card">'+button(pic+
         '<span class="spread"><b class="tilelabel">'+esc(name)+'</b><span class="price">'+amount(price)+'</span></span>'+
         '<span class="row wrap mk-meta"><small>'+esc(cat)+'</small>'+rate(catalog[i].rating)+
@@ -34,7 +37,7 @@
     }).join('')+'</div>';
   }
   function shop(){
-    main.innerHTML='<div class="inner mk-shop">'+heading('The beauty shop','STYL<em>CART</em>','Your Style. Your Essentials. Your Marketplace.')+
+    main.innerHTML='<div class="inner mk-shop">'+shopHero(false)+
       '<div class="list-tools">'+searchBox('Search products',term)+select('sort',sorts,sort,'Sort products')+
       (window.sfUser?button(icon('bag')+'My orders','market-orders','bare gold'):'')+'</div>'+
       '<div class="spread wrap mk-options"><div id="productTypes"></div>'+
@@ -72,8 +75,8 @@
     const shots=[key+'1',key+'2',key+'3',result];
     const descriptions=['Product','Detail','In use','Finished look'];
     const display=$('.gallery',panel);
-    display.innerHTML=photo(shots[view],'',name+' · '+descriptions[view])+(focusItem===0&&typeof window.renderSerum==='function'?button(icon('cube')+'View in 3D','rotate','pill'):'');
-    $('.thumbs',panel).innerHTML=shots.map((im,i)=>i===view?'':button(photo(im),'shot:'+i,'','Show '+descriptions[i])).join('');
+    display.innerHTML=(view===0?productStill(focusItem):photo(shots[view],'',name+' · '+descriptions[view]))+(focusItem===0&&typeof window.renderSerum==='function'?button(icon('cube')+'View in 3D','rotate','pill'):'');
+    $('.thumbs',panel).innerHTML=shots.map((im,i)=>i===view?'':button((i===0?productStill(focusItem):photo(im)),'shot:'+i,'','Show '+descriptions[i])).join('');
   }
   function stepper(q,id,max){
     const control=(name,symbol,label,disabled)=>'<button type="button" class="round" data-do="'+name+':'+id+'" aria-label="'+label+' quantity" '+(disabled?'disabled':'')+'>'+icon(symbol)+'</button>';
@@ -100,7 +103,7 @@
     return {lines,subtotalCents,shippingCents,totalCents:subtotalCents+shippingCents,valid};
   }
   function cartLine({item:i,qty:q,unitCents:price},editable){
-    return '<div class="draweritem mk-line">'+photo(items[i][1]+'1','portrait')+
+    return '<div class="draweritem mk-line">'+productStill(i,'portrait')+
       '<div class="mini"><div class="spread wrap"><b>'+(editable?'':q+' × ')+esc(items[i][0])+'</b><span class="price">'+money(q*price)+'</span></div>'+
       (editable?'<div class="spread wrap">'+stepper(q,i,stock(i))+button('Remove','remove:'+i,'bare small')+'</div>'+
         (q>stock(i)?'<small>Only '+stock(i)+' in stock. Adjust your bag to continue.</small>':''):'<small>'+money(price)+' each</small>')+

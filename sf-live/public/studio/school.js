@@ -172,7 +172,20 @@ const schoolBoard = (() => {
     cards.forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()));
     $('#sf-no-campus').hidden=cards.some(card=>!card.hidden);
   });
+  function directory(){
+    const cards=teachers.map((t,i)=>({t,i})).sort((a,b)=>b.t.rating-a.t.rating).map(({t,i})=>
+      '<article class="edu">'+button('<span class="frame">'+photo(t.photo)+'<span class="overlay caption">'+rate(t.rating)+'</span></span><span class="tilelabel">'+esc(t.name)+'</span>'+sampleSeal()+'<p>Houston, TX · '+qualified[i].map(k=>licenses[k]).join(', ')+'</p><p>'+esc(t.intro)+'</p>','teacher:'+i,'full textleft')+'</article>');
+    if(mode===0)cards.splice(1,0,'<article class="edu">'+button('<span class="frame">'+photo('sf-salon')+'<span class="overlay caption">School</span></span><span class="tilelabel">'+esc(schoolName())+'</span><p>'+esc(place())+'</p><p class="gold">View school and openings</p>','school-mode:1','full textleft')+'</article>');
+    main.innerHTML='<section class="inner sf-academy">'+heading('Schools &amp; instructors',mode===0?'Learn from a <em>pro.</em>':mode===1?'Find a <em>school.</em>':'Meet your <em>instructor.</em>',
+      mode===0?'Explore schools, meet local instructors and find your next class.':mode===1?'Post an opening and alert qualified instructors.':'Browse instructors by specialty and read student reviews.')+
+      '<div class="spread wrap">'+tabs()+''+(!window.sfUser?'<a class="pill" href="#membership">Create an account</a>':'')+'</div>'+
+      (mode===1?campusList():'<div class="faculty">'+cards.join('')+'</div>')+
+      (mode===0?campusList():'')+
+      '<div class="sf-school-top sf-school-call"><div class="mini"><h3>Need classroom coverage?</h3><p>Post an opening and alert qualified instructors.</p></div>'+(window.sfUser?button('Post an opening','school-post','cta'):'<a class="cta" href="#signin">Sign in to post</a>')+'</div></section>';
+  }
+
   function page() {
+    if(!window.sfUser||mode===0)return directory();
     main.innerHTML='<section class="inner sf-academy">'+
       heading('Stylist Instructor Factory',mode===0?'Learn from a <em>pro.</em>':mode===1?'Find a <em>substitute.</em>':'Teach a <em>class.</em>',
         mode===0?'Browse mentors, post an opening for a school or pick up a class as an instructor.':
